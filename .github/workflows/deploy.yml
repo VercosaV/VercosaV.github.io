@@ -34,7 +34,7 @@ jobs:
           node-version: 24
           cache: npm
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # O site usa links que começam com "/". Num repositório comum (usuario/meu-blog) o Pages publicaria em
       # usuario.github.io/meu-blog/ e o CSS e os links quebrariam. Melhor falhar aqui, com explicação.
