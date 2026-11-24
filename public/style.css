@@ -1,0 +1,82 @@
+:root {
+  --fundo: #fff;
+  --texto: #1a1a1a;
+  --suave: #666;
+  --link: #0b5fff;
+  --borda: #e5e5e5;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #121212;
+    --texto: #e8e8e8;
+    --suave: #9a9a9a;
+    --link: #7aa7ff;
+    --borda: #2a2a2a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: 1rem;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 1.0625rem/1.65 system-ui, sans-serif;
+}
+
+a { color: var(--link); }
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+.marca { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texto); }
+nav a { margin-left: 1rem; }
+
+h2 { text-transform: capitalize; margin-top: 2rem; }
+h2 small { color: var(--suave); font-weight: 400; }
+
+.posts { list-style: none; padding: 0; }
+.posts li { margin: 1rem 0; }
+.posts time, .meta { color: var(--suave); font-size: 0.9rem; }
+.posts a { display: block; font-weight: 600; }
+.posts p { margin: 0.25rem 0 0; color: var(--suave); }
+
+.tag { margin-right: 0.4rem; }
+
+pre { overflow-x: auto; padding: 1rem; background: var(--borda); border-radius: 6px; }
+code { font-family: ui-monospace, monospace; font-size: 0.95em; }
+
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--borda); color: var(--suave); font-size: 0.9rem; }
+
+.form { display: grid; gap: 1rem; max-width: 22rem; }
+.form label { display: grid; gap: 0.25rem; font-weight: 600; }
+.form input { padding: 0.5rem; font: inherit; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); }
+.form button { padding: 0.6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: var(--link); color: var(--fundo); cursor: pointer; }
+.erro { padding: 0.6rem 0.8rem; border-radius: 6px; background: #ffe5e5; color: #8a1111; }
+@media (prefers-color-scheme: dark) { .erro { background: #3a1515; color: #ffb3b3; } }
+
+/* ---- Painel e formulário de posts ---- */
+.form-post { max-width: 48rem; }
+.form textarea { padding: 0.5rem; font: 0.95rem ui-monospace, monospace; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); resize: vertical; }
+.form label small { font-weight: 400; color: var(--suave); }
+.form .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
+.erro-campo { color: #b42318; font-weight: 400; font-size: 0.9rem; }
+@media (prefers-color-scheme: dark) { .erro-campo { color: #ffb3b3; } }
+.aviso { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--borda); }
+.botao, .form button.perigo { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none; background: var(--link); color: var(--fundo); }
+.form button.perigo { background: #b42318; color: #fff; border: 0; }
+.tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.tabela th, .tabela td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
+.tabela small { color: var(--suave); }
+.acoes a { margin-right: 0.75rem; white-space: nowrap; }
+.selo { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--borda); }
+.selo.publicado { border-color: #1a7f37; color: #1a7f37; }
+.paginacao { margin-top: 2rem; }
