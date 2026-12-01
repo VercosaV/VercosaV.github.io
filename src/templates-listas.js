@@ -1,7 +1,7 @@
 // Templates das páginas de LISTA do blog estático: home (aqui) e, nas próximas tarefas, tag, arquivo e sobre.
 // Ficam num arquivo à parte de templates.js (que tem a casca e a página de post) para cada arquivo ter uma
 // responsabilidade só. Como lá, são funções puras: recebem dados e devolvem uma string de HTML.
-import { agruparPorMes, escolherDestaques } from './colecoes.js';
+import { agruparPorAno, agruparPorMes, escolherDestaques } from './colecoes.js';
 import { esc, fmtData, dataCurta, chipsDeTags, layout } from './templates.js';
 
 // "1 artigo" / "9 artigos".
@@ -34,16 +34,18 @@ const itemDaLista = (post) => `
           ${tags(post)}
         </li>`;
 
-// Posts agrupados por mês (os posts já chegam do mais novo ao mais velho). Rótulo no estilo "novembro 2026".
+// Rótulo de um mês no estilo "novembro 2026" (usa a data do primeiro post do grupo; em UTC, como todo o resto).
+const rotuloMes = (data) => `${fmtData(data, { month: 'long' })} ${data.getUTCFullYear()}`;
+
+// Posts agrupados por mês (os posts já chegam do mais novo ao mais velho).
 // Exportada porque as páginas de tag também listam posts desse jeito.
 export function listaPorMes(posts) {
   return agruparPorMes(posts)
     .map(({ posts: doMes }) => {
-      const rotulo = `${fmtData(doMes[0].date, { month: 'long' })} ${doMes[0].date.getUTCFullYear()}`;
       return `
     <section class="mes">
       <div class="mes-cab">
-        <h3>${esc(rotulo)}</h3>
+        <h3>${esc(rotuloMes(doMes[0].date))}</h3>
         <span class="mes-total">${contagem(doMes.length)}</span>
       </div>
       <ul class="lista">${doMes.map(itemDaLista).join('')}
@@ -77,4 +79,65 @@ export function indexPage({ site, posts }) {
     </section>`;
 
   return layout({ site, path: '/', ativo: 'blog', body });
+}
+
+// Página de UMA tag (/tags/<slug>/): título "#nome", quantos posts e a lista agrupada por mês.
+// "tag" vem de listarTags(): { slug, nome, posts }. O slug é o mesmo que os chips usam nos links.
+export function tagPage({ site, tag }) {
+  const body = `
+    <header class="lista-cab">
+      <h1>#${esc(tag.nome)}</h1>
+      <p class="meta">${contagem(tag.posts.length)}</p>
+    </header>${listaPorMes(tag.posts)}`;
+  return layout({ site, title: `#${tag.nome}`, path: `/tags/${tag.slug}/`, body });
+}
+
+// Arquivo (/arquivo/): TODOS os posts publicados, por ano e dentro do ano por mês, numa lista compacta (data + título).
+export function arquivoPage({ site, posts }) {
+  const linha = (post) => `
+          <li>
+            <time class="data-curta" datetime="${post.date.toISOString()}">${dataCurta(post.date)}</time>
+            <a class="titulo" href="/posts/${esc(post.slug)}/">${esc(post.title)}</a>
+          </li>`;
+  const anos = agruparPorAno(posts)
+    .map(
+      ({ ano, meses }) => `
+    <section class="ano">
+      <h2>${ano}</h2>${meses
+        .map(
+          ({ posts: doMes }) => `
+      <section class="mes">
+        <div class="mes-cab">
+          <h3>${esc(rotuloMes(doMes[0].date))}</h3>
+          <span class="mes-total">${contagem(doMes.length)}</span>
+        </div>
+        <ul class="arquivo-lista">${doMes.map(linha).join('')}
+        </ul>
+      </section>`,
+        )
+        .join('')}
+    </section>`,
+    )
+    .join('\n');
+
+  const body = `
+    <header class="lista-cab">
+      <h1>Arquivo</h1>
+      <p class="meta">${contagem(posts.length)}</p>
+    </header>${posts.length ? anos : '\n    <p>Nenhum post publicado ainda.</p>'}`;
+  return layout({ site, title: 'Arquivo', path: '/arquivo/', ativo: 'arquivo', body });
+}
+
+// Página "Sobre" (/sobre/): vem de content/paginas/sobre.md. "pagina.html" já é HTML pronto (do Markdown): não passa por esc().
+export function sobrePage({ site, pagina }) {
+  const body = `
+    <article class="pagina-sobre">
+      <header class="post-cab">
+        <h1>${esc(pagina.title)}</h1>
+      </header>
+      <div class="texto">
+        ${pagina.html}
+      </div>
+    </article>`;
+  return layout({ site, title: pagina.title, path: '/sobre/', ativo: 'sobre', body });
 }

@@ -7,6 +7,7 @@
      3. Base                     6. Painel admin (usado pelo servidor/)
      7. Home (Destaques e Artigos recentes)
      8. Página de post (texto e sumário)
+     9. Tag, Arquivo e Sobre
 
    As cores vivem em variáveis (--fundo, --texto...). Trocar de tema é só trocar o valor das variáveis,
    por isso o resto do CSS nunca escreve uma cor "na mão".
@@ -287,4 +288,23 @@ h2 small { color: var(--suave); font-weight: 400; }
   .pagina-post { display: flex; flex-direction: column; gap: 1.5rem; }
   .sumario { order: -1; align-self: stretch; position: static; max-height: none; padding: 1rem 1.25rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
   .post-cab h1 { font-size: 2.25rem; }
+}
+
+/* ---- 9. Tag, Arquivo e Sobre ---- */
+.lista-cab { margin-bottom: 1rem; }
+.lista-cab h1 { margin: 1rem 0 0.25rem; font-size: 2.5rem; color: var(--verde); }
+.lista-cab .meta { margin: 0; }
+
+/* Arquivo: um ano por seção, depois os meses e uma lista compacta (data + título). */
+.ano h2 { margin: 2.5rem 0 0; padding-bottom: 0.5rem; font-size: 1.75rem; border-bottom: 1px solid var(--borda); }
+.arquivo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.arquivo-lista li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
+.arquivo-lista .titulo { color: var(--link); text-decoration: none; font-weight: 600; }
+.arquivo-lista .titulo:hover { text-decoration: underline; }
+
+/* Sobre: mesma tipografia do post, numa coluna só. */
+.pagina-sobre { max-width: 46rem; margin: 0 auto; }
+
+@media (max-width: 52rem) {
+  .arquivo-lista li { grid-template-columns: 1fr; gap: 0.1rem; }
 }

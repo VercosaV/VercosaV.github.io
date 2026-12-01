@@ -2,7 +2,7 @@
 // Os templates são funções puras (dados -> string de HTML), então testamos só com objetos, sem arquivos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { indexPage } from '../src/templates-listas.js';
+import { indexPage, tagPage, arquivoPage, sobrePage } from '../src/templates-listas.js';
 
 const site = { title: 'Blog de Teste', description: 'desc', url: 'https://exemplo.github.io' };
 const post = (slug, data, extra = {}) => ({
@@ -87,4 +87,28 @@ test('a home marca o item Blog do menu como a página atual', () => {
   const html = indexPage({ site, posts: [post('a', '2026-11-27')] });
   assert.equal(contar(html, 'aria-current="page"'), 1);
   assert.match(html, /<a [^>]*aria-current="page"[^>]*>Blog<\/a>/);
+});
+
+test('tagPage mostra #nome, a contagem e os posts agrupados por mês; tudo escapado', () => {
+  const posts = [post('a', '2026-11-27', { title: '<b>x</b>' }), post('b', '2026-10-05')];
+  const html = tagPage({ site, tag: { slug: 'node', nome: '<i>Node</i>', posts } });
+  assert.ok(html.includes('<h1>#&lt;i&gt;Node&lt;/i&gt;</h1>'));
+  assert.ok(html.includes('2 artigos'));
+  assert.equal(contar(html, 'class="mes"'), 2);
+  assert.ok(!html.includes('<b>x</b>') && !html.includes('<i>Node</i>'));
+  assert.ok(html.includes('<link rel="canonical" href="https://exemplo.github.io/tags/node/">'));
+});
+
+test('arquivoPage agrupa por ano (mais novo primeiro) e mostra o mês de cada grupo', () => {
+  const posts = [post('a', '2026-03-05'), post('b', '2025-12-01')];
+  const html = arquivoPage({ site, posts });
+  assert.ok(html.indexOf('>2026<') < html.indexOf('>2025<'));
+  assert.ok(html.includes('março 2026') && html.includes('dezembro 2025'));
+  assert.ok(html.includes('<h1>Arquivo</h1>'));
+});
+
+test('sobrePage escapa o título e injeta o HTML já pronto da página', () => {
+  const html = sobrePage({ site, pagina: { title: '<u>Sobre</u>', html: '<p>Oi <strong>eu</strong></p>' } });
+  assert.ok(html.includes('&lt;u&gt;Sobre&lt;/u&gt;') && !html.includes('<u>Sobre</u>'));
+  assert.ok(html.includes('<p>Oi <strong>eu</strong></p>'));
 });

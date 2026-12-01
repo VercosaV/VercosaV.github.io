@@ -6,12 +6,14 @@ import matter from 'gray-matter';
 import { criarSite } from './config-site.js';
 import { renderizarMarkdown, extrairSumario } from './markdown.js';
 import { postPage, rssFeed, notFoundPage } from './templates.js';
-import { indexPage } from './templates-listas.js';
+import { indexPage, tagPage, arquivoPage, sobrePage } from './templates-listas.js';
+import { listarTags } from './colecoes.js';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const PADRAO = {
   pastaPosts: path.join(RAIZ, 'content', 'posts'),
   pastaPublic: path.join(RAIZ, 'public'),
+  pastaPaginas: path.join(RAIZ, 'content', 'paginas'), // páginas avulsas, hoje só o sobre.md (opcional)
   destino: path.join(RAIZ, 'dist'),
 };
 
@@ -68,10 +70,36 @@ export async function carregarPosts(pasta) {
   return { posts: posts.sort((a, b) => b.date - a.date), rascunhos }; // mais novo primeiro
 }
 
+// Lê content/paginas/sobre.md, se existir. Sem o arquivo não é erro: o site simplesmente não tem a página Sobre
+// (nem o item no menu). Com o arquivo, o "title" é obrigatório, como nos posts: falha cedo, citando o arquivo.
+export async function carregarSobre(pasta) {
+  if (!pasta) return null;
+  let bruto;
+  try {
+    bruto = await readFile(path.join(pasta, 'sobre.md'), 'utf8');
+  } catch (erro) {
+    if (erro.code === 'ENOENT') return null;
+    throw erro;
+  }
+  const { data, content } = matter(bruto);
+  if (!data.title || typeof data.title !== 'string') throw new Error('sobre.md: falta "title" no frontmatter');
+  return { title: data.title, html: renderizarMarkdown(content) };
+}
+
+// Menu do site estático. "Sobre" só entra se a página existir, para nunca haver um link que leva a um 404.
+const montarMenu = (temSobre) => [
+  { rotulo: 'Blog', href: '/', chave: 'blog' },
+  ...(temSobre ? [{ rotulo: 'Sobre', href: '/sobre/', chave: 'sobre' }] : []),
+  { rotulo: 'Arquivo', href: '/arquivo/', chave: 'arquivo' },
+  { rotulo: 'RSS', href: '/rss.xml', chave: 'rss' },
+];
+
 // Gera o site inteiro. Recebe as pastas por parâmetro para os testes usarem pastas temporárias.
-export async function construir({ pastaPosts, pastaPublic, destino, config = criarSite() } = PADRAO) {
+export async function construir({ pastaPosts, pastaPublic, pastaPaginas, destino, config = criarSite() } = PADRAO) {
   // Lemos e validamos ANTES de apagar o dist/: se um post estiver quebrado, o dist/ antigo continua intacto.
   const { posts, rascunhos } = await carregarPosts(pastaPosts);
+  const sobre = await carregarSobre(pastaPaginas);
+  const site = { ...config, menu: montarMenu(Boolean(sobre)) }; // todas as páginas usam o mesmo menu
 
   await rm(destino, { recursive: true, force: true }); // build limpo, sem sobras de posts apagados
   await cp(pastaPublic, destino, { recursive: true }); // CSS, imagens, etc.
@@ -82,12 +110,18 @@ export async function construir({ pastaPosts, pastaPublic, destino, config = cri
     await writeFile(caminho, conteudo);
   };
 
-  await escrever('index.html', indexPage({ site: config, posts }));
+  await escrever('index.html', indexPage({ site, posts }));
   for (const post of posts) {
-    await escrever(`posts/${post.slug}/index.html`, postPage({ site: config, post }));
+    await escrever(`posts/${post.slug}/index.html`, postPage({ site, post }));
   }
-  await escrever('rss.xml', rssFeed({ site: config, posts }));
-  await escrever('404.html', notFoundPage({ site: config })); // o GitHub Pages serve este arquivo nas URLs inexistentes
+  // Uma página por tag USADA em post publicado (listarTags só olha os publicados). O slug é o mesmo dos chips.
+  for (const tag of listarTags(posts)) {
+    await escrever(`tags/${tag.slug}/index.html`, tagPage({ site, tag }));
+  }
+  await escrever('arquivo/index.html', arquivoPage({ site, posts }));
+  if (sobre) await escrever('sobre/index.html', sobrePage({ site, pagina: sobre }));
+  await escrever('rss.xml', rssFeed({ site, posts }));
+  await escrever('404.html', notFoundPage({ site })); // o GitHub Pages serve este arquivo nas URLs inexistentes
 
   return { publicados: posts.length, rascunhos };
 }
