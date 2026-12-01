@@ -88,3 +88,9 @@ test('nenhuma página tem <script> inline (a CSP bloqueia e o projeto não usa)'
   assert.ok(scripts.length >= 2);
   for (const tag of scripts) assert.match(tag, /\bsrc="/, `script sem src: ${tag}`);
 });
+
+test('busca.js é carregado como módulo em toda página, depois do tema.js', () => {
+  const html = pagina();
+  assert.match(html, /<script type="module" src="\/js\/busca\.js"><\/script>/);
+  assert.ok(html.indexOf('/js/tema.js') < html.indexOf('/js/busca.js'));
+});

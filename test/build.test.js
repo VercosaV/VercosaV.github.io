@@ -210,3 +210,26 @@ test('só rascunhos: o build não falha e gera home, arquivo e RSS vazios', asyn
   assert.ok((await ler('index.html')).includes('Nenhum post publicado ainda.'));
   assert.ok(await existe('arquivo/index.html') && await existe('rss.xml') && await existe('404.html'));
 });
+
+// ---- search.json ----
+test('search.json lista só os publicados, com o texto puro, e é [] quando não há posts', async () => {
+  await post('2026-01-10-um', 'title: Um\ndate: 2026-01-10\ntags: [node]', 'Corpo com **negrito**.');
+  await post('2026-01-11-rascunho', 'title: Segredo\ndate: 2026-01-11\ndraft: true');
+  await construir(dirs);
+  const indice = JSON.parse(await ler('search.json'));
+  assert.equal(indice.length, 1);
+  assert.deepEqual(indice[0], { slug: '2026-01-10-um', title: 'Um', description: '', tags: ['node'], date: '2026-01-10', text: 'Corpo com negrito.' });
+  assert.ok(!(await ler('search.json')).includes('Segredo'));
+
+  await rm(path.join(dirs.pastaPosts, '2026-01-10-um.md'));
+  await construir(dirs);
+  assert.deepEqual(JSON.parse(await ler('search.json')), []);
+});
+
+test('search.json nunca traz "<" cru (um título malicioso sai escapado em JSON) e volta igual ao ser lido', async () => {
+  await post('2026-01-10-xss', 'title: "<script>alert(1)</script>"\ndate: 2026-01-10');
+  await construir(dirs);
+  const bruto = await ler('search.json');
+  assert.ok(!bruto.includes('<script>'), 'tag crua no JSON');
+  assert.equal(JSON.parse(bruto)[0].title, '<script>alert(1)</script>');
+});

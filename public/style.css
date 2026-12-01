@@ -151,6 +151,26 @@ footer {
 .botao-tema { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; background: transparent; color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; cursor: pointer; }
 .botao-tema:hover { color: var(--verde); border-color: var(--verde); }
 
+/* Busca (inserida pelo JS em .acoes). A lista de resultados flutua logo abaixo do campo. */
+.busca { position: relative; font-family: var(--ui); }
+.busca input { width: 16rem; height: 2.25rem; padding: 0 2rem 0 0.75rem; background: var(--superficie); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; font: 0.8125rem var(--ui); }
+.busca input::placeholder { color: var(--suave); }
+.busca-atalho { position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%); padding: 0 0.35rem; border: 1px solid var(--borda); border-radius: 4px; color: var(--suave); font: 0.7rem/1.3 var(--mono); pointer-events: none; }
+.busca input:focus + .busca-atalho { display: none; }
+.busca-resultados { position: absolute; z-index: 10; top: calc(100% + 0.4rem); right: 0; width: min(30rem, 90vw); max-height: 70vh; overflow-y: auto; margin: 0; padding: 0.25rem; list-style: none; background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.15); }
+.busca-resultados[hidden] { display: none; }
+.busca-resultados a { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; border-radius: 6px; color: var(--texto); text-decoration: none; }
+.busca-resultados a:hover, .busca-resultados a:focus-visible { background: var(--chip); }
+.busca-titulo { font: 600 1rem/1.3 var(--serif); color: var(--link); }
+.busca-meta { overflow: hidden; color: var(--suave); font: 0.75rem/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.busca-vazio { padding: 0.6rem 0.75rem; color: var(--suave); font-size: 0.875rem; }
+
+@media (max-width: 40rem) {
+  .topo-interno .acoes { width: 100%; margin-left: 0; }
+  .busca { flex: 1; }
+  .busca input { width: 100%; }
+}
+
 /* ---- 5. Chips de tag (links como #nodejs) ---- */
 .chip {
   display: inline-block;

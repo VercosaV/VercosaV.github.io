@@ -4,7 +4,8 @@ import { readdir, readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { criarSite } from './config-site.js';
-import { renderizarMarkdown, extrairSumario } from './markdown.js';
+import { renderizarMarkdown, extrairSumario, textoPuro } from './markdown.js';
+import { gerarIndiceBusca } from './indice-busca.js';
 import { postPage, rssFeed, notFoundPage } from './templates.js';
 import { indexPage, tagPage, arquivoPage, sobrePage } from './templates-listas.js';
 import { listarTags } from './colecoes.js';
@@ -64,6 +65,7 @@ export async function carregarPosts(pasta) {
       destaque: data.destaque === true,
       html: renderizarMarkdown(content),
       sumario: extrairSumario(content),
+      texto: textoPuro(content), // só para o search.json
     });
   }
 
@@ -120,6 +122,9 @@ export async function construir({ pastaPosts, pastaPublic, pastaPaginas, destino
   }
   await escrever('arquivo/index.html', arquivoPage({ site, posts }));
   if (sobre) await escrever('sobre/index.html', sobrePage({ site, pagina: sobre }));
+  // Índice da busca (public/js/busca.js baixa este arquivo). O "<" vira \u003c: continua JSON válido (o JSON.parse
+  // devolve o "<" de volta), mas nenhuma tag aparece "crua" no arquivo, mesmo que um dia ele seja colado numa página.
+  await escrever('search.json', JSON.stringify(gerarIndiceBusca(posts)).replaceAll('<', '\\u003c'));
   await escrever('rss.xml', rssFeed({ site, posts }));
   await escrever('404.html', notFoundPage({ site })); // o GitHub Pages serve este arquivo nas URLs inexistentes
 

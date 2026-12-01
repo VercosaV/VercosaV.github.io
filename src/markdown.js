@@ -71,3 +71,31 @@ export const extrairSumario = (md) =>
   analisar(md)
     .titulos.filter((t) => t.depth === 2 || t.depth === 3)
     .map((t) => ({ nivel: t.depth, id: t.id, texto: t.textoPuro }));
+
+// Texto puro do post inteiro, para a busca: sem asteriscos, crases, tags HTML nem símbolos do Markdown.
+// Percorre os tokens do marked (os mesmos que geram o HTML) e junta o texto, com espaço entre os blocos.
+// O resultado é só para ser PROCURADO, nunca exibido como HTML.
+// Só tokens de BLOCO ganham espaço em volta; os de dentro da linha (negrito, link...) colam no texto vizinho:
+// "**negrito**." tem que virar "negrito.", e não "negrito .".
+const BLOCOS = new Set(['paragraph', 'heading', 'blockquote']);
+
+function textoDosBlocos(tokens = []) {
+  return tokens
+    .map((t) => {
+      if (t.type === 'html') return ''; // tags soltas (<b>, <div>...) não são texto
+      if (t.type === 'code') return ` ${t.text} `;
+      if (t.type === 'list') return t.items.map((item) => ` ${textoDosBlocos(item.tokens)} `).join('');
+      if (t.type === 'table') return [...t.header, ...t.rows.flat()].map((celula) => ` ${textoDosBlocos(celula.tokens)} `).join('');
+      if (t.tokens) return BLOCOS.has(t.type) ? ` ${textoDosBlocos(t.tokens)} ` : textoDosBlocos(t.tokens);
+      if (t.type === 'space' || t.type === 'hr' || t.type === 'br') return ' ';
+      return t.text ?? '';
+    })
+    .join('');
+}
+
+// O marked deixa símbolos escapados em alguns tokens (ex.: o texto de `a < b` vira "a &lt; b"). Aqui voltamos ao símbolo real.
+// O &amp; é o último, para "&amp;lt;" não virar "<" por engano.
+const desescapar = (texto) =>
+  texto.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+
+export const textoPuro = (md) => desescapar(textoDosBlocos(marcador.lexer(md))).replace(/\s+/g, ' ').trim();

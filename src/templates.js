@@ -71,7 +71,8 @@ export function layout({ site, title, description, path, body, noindex = false, 
 ${body}
   </main>
   <footer>© ${new Date().getFullYear()} ${esc(site.title)}</footer>
-  <script type="module" src="/js/tema.js"></script>${extras.map((src) => `\n  <script type="module" src="${esc(src)}"></script>`).join('')}
+  <script type="module" src="/js/tema.js"></script>
+  <script type="module" src="/js/busca.js"></script>${extras.map((src) => `\n  <script type="module" src="${esc(src)}"></script>`).join('')}
 </body>
 </html>
 `;
