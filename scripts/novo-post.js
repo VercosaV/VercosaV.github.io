@@ -27,7 +27,7 @@ title: ${JSON.stringify(limpo)}
 description: ""
 date: ${data}
 tags: []
-draft: true # apague esta linha (ou troque por false) para PUBLICAR
+rascunho: true # apague esta linha (ou troque por false) para PUBLICAR
 ---
 
 Escreva aqui, em **Markdown**.
@@ -48,7 +48,7 @@ if (process.argv[1] === import.meta.filename) {
   try {
     const caminho = await criarPost({ titulo: process.argv.slice(2).join(' ') });
     console.log(`✔ Criado: ${path.relative(process.cwd(), caminho)}`);
-    console.log('  1) escreva o post   2) tire a linha "draft: true"   3) git add . && git commit && git push');
+    console.log('  1) escreva o post   2) tire a linha "rascunho: true"   3) git add . && git commit && git push');
   } catch (erro) {
     console.error(`✘ ${erro.message}`);
     process.exitCode = 1;

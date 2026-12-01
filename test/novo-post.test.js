@@ -16,7 +16,7 @@ test('cria AAAA-MM-DD-slug.md como rascunho, com frontmatter que o gray-matter e
   assert.equal(path.basename(caminho), '2026-11-24-meu-primeiro-projeto-node-cia.md');
   const { data, content } = matter(await readFile(caminho, 'utf8'));
   assert.equal(data.title, 'Meu Primeiro Projeto: Node & Cia');
-  assert.equal(data.draft, true);
+  assert.equal(data.rascunho, true);
   assert.deepEqual(data.tags, []);
   assert.equal(new Date(data.date).toISOString().slice(0, 10), '2026-11-24');
   assert.ok(content.includes('Markdown'));
@@ -52,8 +52,8 @@ test('o post criado já passa na validação do build e fica de fora até você 
 
   assert.deepEqual(await construir(dirs), { publicados: 0, rascunhos: 1 });
 
-  // "Publicar" = apagar a linha draft. O resto do arquivo não muda.
-  const texto = (await readFile(caminho, 'utf8')).replace(/^draft: true.*\n/m, '');
+  // "Publicar" = apagar a linha rascunho. O resto do arquivo não muda.
+  const texto = (await readFile(caminho, 'utf8')).replace(/^rascunho: true.*\n/m, '');
   await writeFile(caminho, texto);
   assert.deepEqual(await construir(dirs), { publicados: 1, rascunhos: 0 });
 });

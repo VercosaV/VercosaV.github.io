@@ -35,13 +35,18 @@ export function validar(data, arquivo) {
   if (data.destaque !== undefined && typeof data.destaque !== 'boolean') {
     throw new Error(`${arquivo}: "destaque" precisa ser true ou false`);
   }
+  // O campo se chamava "draft" antes. Se um post antigo ainda o usa, o build NÃO pode ignorá-lo: o rascunho
+  // seria publicado sem aviso. Falhar aqui (e portanto no deploy) é o jeito seguro de forçar a troca.
+  if (data.draft !== undefined) {
+    throw new Error(`${arquivo}: o campo "draft" foi renomeado para "rascunho". Troque "draft: true" por "rascunho: true".`);
+  }
   const nome = arquivo.replace(/\.md$/, '');
   if (!NOME_VALIDO.test(nome)) {
     throw new Error(`${arquivo}: nome de arquivo inválido. Use só minúsculas, números e hífens (ex.: 2026-11-23-meu-post.md)`);
   }
 }
 
-// Lê todos os .md. Devolve { posts, rascunhos }: rascunho (draft: true) fica no repositório mas não é publicado.
+// Lê todos os .md. Devolve { posts, rascunhos }: rascunho (rascunho: true) fica no repositório mas não é publicado.
 export async function carregarPosts(pasta) {
   const arquivos = (await readdir(pasta)).filter((f) => f.endsWith('.md'));
   const posts = [];
@@ -51,7 +56,7 @@ export async function carregarPosts(pasta) {
     const bruto = await readFile(path.join(pasta, arquivo), 'utf8');
     const { data, content } = matter(bruto); // separa frontmatter (data) do texto (content)
     validar(data, arquivo);
-    if (data.draft) {
+    if (data.rascunho) {
       rascunhos++;
       continue;
     }
