@@ -78,7 +78,8 @@ export function indexPage({ site, posts }) {
       </div>${listaPorMes(posts)}
     </section>`;
 
-  return layout({ site, path: '/', ativo: 'blog', body });
+  // home.js (Lista/Grade e paginação dos Destaques) só faz sentido aqui: as outras listas não o carregam.
+  return layout({ site, path: '/', ativo: 'blog', body, extras: ['/js/home.js'] });
 }
 
 // Página de UMA tag (/tags/<slug>/): título "#nome", quantos posts e a lista agrupada por mês.

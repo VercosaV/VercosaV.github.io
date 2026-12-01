@@ -112,3 +112,18 @@ test('sobrePage escapa o título e injeta o HTML já pronto da página', () => {
   assert.ok(html.includes('&lt;u&gt;Sobre&lt;/u&gt;') && !html.includes('<u>Sobre</u>'));
   assert.ok(html.includes('<p>Oi <strong>eu</strong></p>'));
 });
+
+test('só a home carrega o home.js (tag, arquivo e sobre não precisam)', () => {
+  const posts = [post('a', '2026-11-27')];
+  assert.match(indexPage({ site, posts }), /<script type="module" src="\/js\/home\.js"><\/script>/);
+  assert.ok(!indexPage({ site, posts: [] }).includes('/js/home.js'), 'sem posts não há o que paginar');
+  assert.ok(!tagPage({ site, tag: { slug: 'a', nome: 'a', posts } }).includes('/js/home.js'));
+  assert.ok(!arquivoPage({ site, posts }).includes('/js/home.js'));
+});
+
+test('a home tem o ponto [data-visao] e os cartões continuam todos no HTML (o JS só decide quais mostrar)', () => {
+  const posts = ['a', 'b', 'c', 'd'].map((s, i) => post(s, `2026-11-${20 - i}`, { destaque: true }));
+  const html = indexPage({ site, posts });
+  assert.ok(html.includes('<div class="visao" data-visao></div>'));
+  assert.equal(contar(destaques(html), 'class="cartao"'), 4);
+});
