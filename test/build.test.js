@@ -86,6 +86,7 @@ test('frontmatter inválido derruba o build com o NOME do arquivo na mensagem', 
     ['2026-01-01-sem-data', 'title: X', /sem-data\.md.*date/],
     ['2026-01-01-data-ruim', 'title: X\ndate: ontem', /data-ruim\.md.*date/],
     ['2026-01-01-tags-ruins', 'title: X\ndate: 2026-01-01\ntags: node', /tags-ruins\.md.*tags/],
+    ['2026-01-01-destaque-ruim', 'title: X\ndate: 2026-01-01\ndestaque: sim', /destaque-ruim\.md.*destaque.*true ou false/],
     ['Nome Com Espaço', 'title: X\ndate: 2026-01-01', /Nome Com Espaço\.md.*nome de arquivo/],
   ];
   for (const [nome, front, esperado] of casos) {
@@ -112,4 +113,17 @@ test('o conteúdo real do repositório builda sem erro (guarda contra post quebr
     config,
   });
   assert.ok(resultado.publicados >= 1);
+});
+
+test('destaque: true no frontmatter chega ao post carregado; sem ele vale false', async () => {
+  await post('2026-01-10-com', 'title: Com\ndate: 2026-01-10\ndestaque: true');
+  await post('2026-01-11-sem', 'title: Sem\ndate: 2026-01-11');
+  const { posts } = await carregarPosts(dirs.pastaPosts);
+  assert.deepEqual(
+    posts.map((x) => [x.slug, x.destaque]),
+    [
+      ['2026-01-11-sem', false],
+      ['2026-01-10-com', true],
+    ],
+  );
 });

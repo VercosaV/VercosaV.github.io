@@ -27,6 +27,10 @@ export function validar(data, arquivo) {
   if (data.tags !== undefined && !(Array.isArray(data.tags) && data.tags.every((t) => typeof t === 'string'))) {
     throw new Error(`${arquivo}: "tags" precisa ser uma lista, ex.: tags: [node, blog]`);
   }
+  // "destaque: sim" (texto) seria lido como string e nunca marcaria o post: melhor falhar do que ignorar em silêncio.
+  if (data.destaque !== undefined && typeof data.destaque !== 'boolean') {
+    throw new Error(`${arquivo}: "destaque" precisa ser true ou false`);
+  }
   const nome = arquivo.replace(/\.md$/, '');
   if (!NOME_VALIDO.test(nome)) {
     throw new Error(`${arquivo}: nome de arquivo inválido. Use só minúsculas, números e hífens (ex.: 2026-11-23-meu-post.md)`);
@@ -54,6 +58,7 @@ export async function carregarPosts(pasta) {
       description: data.description ?? '',
       date: new Date(data.date),
       tags: data.tags ?? [],
+      destaque: data.destaque === true,
       html: renderizarMarkdown(content),
     });
   }
