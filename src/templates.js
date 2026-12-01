@@ -37,7 +37,9 @@ const MENU_PADRAO = [
 ];
 
 // Casca comum a todas as páginas. "ativo" é a chave do item do menu da página atual (ganha aria-current).
-export function layout({ site, title, description, path, body, noindex = false, ativo = '' }) {
+// "extras" são scripts a mais (módulos) que só algumas páginas precisam, ex.: a home. Nunca há script inline:
+// a CSP do servidor bloqueia, e assim um <script> escrito dentro de um post também não roda.
+export function layout({ site, title, description, path, body, noindex = false, ativo = '', extras = [] }) {
   const menu = (site.menu ?? MENU_PADRAO)
     .map((item) => `<a href="${esc(item.href)}"${item.chave === ativo ? ' aria-current="page"' : ''}>${esc(item.rotulo)}</a>`)
     .join('\n        ');
@@ -51,6 +53,7 @@ export function layout({ site, title, description, path, body, noindex = false, 
   <meta name="description" content="${esc(description ?? site.description)}">
   <link rel="canonical" href="${esc(site.url + path)}">
   <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="/rss.xml">
+  <script src="/js/tema-inicial.js"></script>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/source-serif-4-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -68,6 +71,7 @@ export function layout({ site, title, description, path, body, noindex = false, 
 ${body}
   </main>
   <footer>© ${new Date().getFullYear()} ${esc(site.title)}</footer>
+  <script type="module" src="/js/tema.js"></script>${extras.map((src) => `\n  <script type="module" src="${esc(src)}"></script>`).join('')}
 </body>
 </html>
 `;

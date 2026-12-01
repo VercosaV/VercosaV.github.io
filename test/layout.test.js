@@ -68,3 +68,23 @@ test('chipsDeTags escapa o nome da tag', () => {
   assert.ok(!html.includes('<img'));
   assert.ok(html.includes('&lt;img'));
 });
+
+test('tema-inicial.js carrega no <head> como script clássico (sem defer/async/module) para evitar o "piscar" do tema', () => {
+  const html = pagina();
+  const head = html.slice(0, html.indexOf('</head>'));
+  assert.match(head, /<script src="\/js\/tema-inicial\.js"><\/script>/);
+});
+
+test('tema.js é carregado como módulo; scripts extras (extras) também, e na ordem dada', () => {
+  const html = layout({ site, path: '/', body: '', extras: ['/js/a.js', '/js/b.js'] });
+  assert.match(html, /<script type="module" src="\/js\/tema\.js"><\/script>/);
+  assert.ok(html.indexOf('/js/tema.js') < html.indexOf('/js/a.js') && html.indexOf('/js/a.js') < html.indexOf('/js/b.js'));
+  assert.ok(!pagina().includes('/js/a.js'), 'sem extras, nada além dos scripts fixos');
+});
+
+test('nenhuma página tem <script> inline (a CSP bloqueia e o projeto não usa)', () => {
+  const html = layout({ site, path: '/', body: '<p>oi</p>', extras: ['/js/x.js'] });
+  const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+  assert.ok(scripts.length >= 2);
+  for (const tag of scripts) assert.match(tag, /\bsrc="/, `script sem src: ${tag}`);
+});

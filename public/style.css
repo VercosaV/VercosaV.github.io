@@ -147,6 +147,10 @@ footer {
   font: 0.8125rem/1.5 var(--ui);
 }
 
+/* Botão de tema (inserido pelo JS em .acoes). */
+.botao-tema { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; background: transparent; color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; cursor: pointer; }
+.botao-tema:hover { color: var(--verde); border-color: var(--verde); }
+
 /* ---- 5. Chips de tag (links como #nodejs) ---- */
 .chip {
   display: inline-block;
