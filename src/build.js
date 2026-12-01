@@ -4,7 +4,7 @@ import { readdir, readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { criarSite } from './config-site.js';
-import { renderizarMarkdown } from './markdown.js';
+import { renderizarMarkdown, extrairSumario } from './markdown.js';
 import { postPage, rssFeed, notFoundPage } from './templates.js';
 import { indexPage } from './templates-listas.js';
 
@@ -61,6 +61,7 @@ export async function carregarPosts(pasta) {
       tags: data.tags ?? [],
       destaque: data.destaque === true,
       html: renderizarMarkdown(content),
+      sumario: extrairSumario(content),
     });
   }
 

@@ -73,16 +73,39 @@ ${body}
 `;
 }
 
+// Sumário "Nesta página": links para os ## e ### do texto. Só aparece com 2 ou mais títulos (com 1 não ajuda a navegar).
+// O texto vem do Markdown (pode ter qualquer coisa), então passa por esc(). O id é gerado por nós (letras, números e hífen).
+function sumarioHtml(sumario = []) {
+  if (sumario.length < 2) return '';
+  const itens = sumario.map((s) => `<li class="n${s.nivel}"><a href="#${esc(s.id)}">${esc(s.texto)}</a></li>`).join('\n      ');
+  return `
+    <aside class="sumario" aria-label="Nesta página">
+      <h2>Nesta página</h2>
+      <ul>
+      ${itens}
+      </ul>
+    </aside>`;
+}
+
 // Página de um post. post.html já é HTML pronto (vem do Markdown), por isso NÃO passa por esc().
 // "caminho" existe porque o mesmo post tem URL diferente no site estático (/posts/slug/) e no dinâmico (/blog/slug).
+// post.sumario é opcional: quem não o fornece (ex.: um chamador antigo) simplesmente fica sem sumário.
+// No HTML o sumário vem DEPOIS do artigo; é o CSS que o põe ao lado (telas largas) ou acima do texto (telas estreitas).
 export function postPage({ site, post, caminho = `/posts/${post.slug}/` }) {
   const tags = chipsDeTags(post.tags);
   const body = `
-    <article>
-      <h1>${esc(post.title)}</h1>
-      <p class="meta"><time datetime="${post.date.toISOString()}">${fmtData(post.date, { dateStyle: 'long' })}</time> ${tags}</p>
-      ${post.html}
-    </article>`;
+    <div class="pagina-post">
+      <article class="post">
+        <header class="post-cab">
+          <h1>${esc(post.title)}</h1>
+          ${tags ? `<div class="tags">${tags}</div>` : ''}
+          <p class="meta"><time datetime="${post.date.toISOString()}">${fmtData(post.date, { dateStyle: 'long' })}</time></p>
+        </header>
+        <div class="texto">
+          ${post.html}
+        </div>
+      </article>${sumarioHtml(post.sumario)}
+    </div>`;
   return layout({
     site,
     title: post.title,

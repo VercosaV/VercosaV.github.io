@@ -127,3 +127,12 @@ test('destaque: true no frontmatter chega ao post carregado; sem ele vale false'
     ],
   );
 });
+
+test('a página do post ganha o sumário "Nesta página" só quando há 2 ou mais títulos ## / ###', async () => {
+  await post('2026-01-10-com-sumario', 'title: Com\ndate: 2026-01-10', '## Primeiro\n\ntexto\n\n### Detalhe\n\ntexto');
+  await post('2026-01-11-um-titulo', 'title: Um\ndate: 2026-01-11', '## Único\n\ntexto');
+  await construir(dirs);
+  const com = await ler('posts/2026-01-10-com-sumario/index.html');
+  assert.ok(com.includes('<aside class="sumario"') && com.includes('href="#primeiro"') && com.includes('id="primeiro"'));
+  assert.ok(!(await ler('posts/2026-01-11-um-titulo/index.html')).includes('<aside'));
+});

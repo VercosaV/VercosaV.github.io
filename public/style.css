@@ -6,6 +6,7 @@
      2. Tokens de cor e fonte    5. Peças pequenas (chips)
      3. Base                     6. Painel admin (usado pelo servidor/)
      7. Home (Destaques e Artigos recentes)
+     8. Página de post (texto e sumário)
 
    As cores vivem em variáveis (--fundo, --texto...). Trocar de tema é só trocar o valor das variáveis,
    por isso o resto do CSS nunca escreve uma cor "na mão".
@@ -109,8 +110,10 @@ h1 { font-size: 2rem; }
 /* Foco visível para quem navega pelo teclado (acessibilidade). */
 :focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 
-pre { overflow-x: auto; padding: 1rem; background: var(--codigo); border: 1px solid var(--borda); border-radius: 6px; }
+/* line-height e font-size ficam no <pre> (e não só no <code>): é o <pre> que define a altura de cada linha do bloco. */
+pre { overflow-x: auto; margin: 0 0 1.25rem; padding: 1rem; background: var(--codigo); border: 1px solid var(--borda); border-radius: 6px; font-size: 0.875rem; line-height: 1.55; }
 code { font-family: var(--mono); font-size: 0.9em; }
+pre code { font-size: inherit; }
 
 /* ---- 4. Cabeçalho e rodapé ---- */
 .topo { border-bottom: 1px solid var(--borda); background: var(--fundo); }
@@ -246,4 +249,42 @@ h2 small { color: var(--suave); font-weight: 400; }
   .cartoes { grid-template-columns: 1fr; }
   .item { grid-template-columns: 1fr; gap: 0.35rem; }
   .item .tags { justify-content: flex-start; max-width: none; }
+}
+
+/* ---- 8. Página de post ---- */
+/* Duas colunas: o texto (~46rem = cerca de 65 caracteres por linha, o ideal para leitura) e o sumário ao lado. */
+.pagina-post { display: grid; grid-template-columns: minmax(0, 46rem) 15rem; justify-content: center; gap: 4rem; }
+
+.post-cab h1 { margin: 1.5rem 0 1rem; font-size: 3rem; line-height: 1.1; letter-spacing: -0.01em; }
+.post-cab .tags { margin-bottom: 0.75rem; }
+.post-cab .meta { margin: 0 0 2rem; }
+
+.texto { font-size: 1.1875rem; line-height: 1.7; }
+.texto h1, .texto h2, .texto h3, .texto h4 { margin: 2.25rem 0 0.75rem; scroll-margin-top: 1.5rem; }
+.texto h2 { font-size: 1.75rem; }
+.texto h3 { font-size: 1.4rem; }
+.texto p, .texto ul, .texto ol { margin: 0 0 1.25rem; }
+.texto a { text-underline-offset: 0.15em; }
+.texto blockquote { margin: 1.5rem 0; padding: 0.25rem 1.25rem; border-left: 4px solid var(--verde); color: var(--suave); }
+.texto hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--borda); }
+.texto table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font: 0.9375rem/1.5 var(--ui); }
+.texto th, .texto td { padding: 0.5rem 0.75rem; border: 1px solid var(--borda); text-align: left; }
+.texto :not(pre) > code { padding: 0.1em 0.35em; background: var(--codigo); border: 1px solid var(--borda); border-radius: 4px; }
+/* Link âncora (#) ao lado dos títulos: só aparece ao passar o mouse ou focar com o teclado. */
+.ancora { margin-left: 0.4rem; color: var(--suave); text-decoration: none; font-family: var(--mono); font-size: 0.8em; opacity: 0; }
+.texto :is(h2, h3):hover .ancora, .ancora:focus-visible { opacity: 1; }
+
+/* Sumário "Nesta página": fixo no topo enquanto se rola, em telas largas. */
+.sumario { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font: 0.875rem/1.45 var(--ui); }
+.sumario h2 { margin: 0 0 0.75rem; font: 600 0.875rem/1.2 var(--ui); color: var(--texto); }
+.sumario ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.sumario li.n3 { padding-left: 1rem; }
+.sumario a { color: var(--suave); text-decoration: none; }
+.sumario a:hover { color: var(--verde); text-decoration: underline; }
+
+/* Telas estreitas: uma coluna só, com o sumário numa caixa ACIMA do texto (no HTML ele vem depois). */
+@media (max-width: 64rem) {
+  .pagina-post { display: flex; flex-direction: column; gap: 1.5rem; }
+  .sumario { order: -1; align-self: stretch; position: static; max-height: none; padding: 1rem 1.25rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+  .post-cab h1 { font-size: 2.25rem; }
 }

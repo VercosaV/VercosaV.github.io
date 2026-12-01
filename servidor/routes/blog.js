@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { site } from '../../src/site.js';
 import { blogIndexPage } from '../templates.js';
 import { postPage } from '../../src/templates.js';
-import { renderizarMarkdown } from '../../src/markdown.js';
+import { renderizarMarkdown, extrairSumario } from '../../src/markdown.js';
 import { SLUG_RE } from '../posts/validacao.js';
 
 const POR_PAGINA = 10;
@@ -60,7 +60,7 @@ export function criarRotasBlog({ repo }) {
     if (!post) return next(); // não existe OU é rascunho: para o público é a mesma coisa (404)
 
     const html = renderizarMarkdown(post.corpoMd);
-    res.type('html').send(postPage({ site, post: paraTemplate(post, { html }), caminho: `/blog/${post.slug}` }));
+    res.type('html').send(postPage({ site, post: paraTemplate(post, { html, sumario: extrairSumario(post.corpoMd) }), caminho: `/blog/${post.slug}` }));
   });
 
   return rotas;
