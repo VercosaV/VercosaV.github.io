@@ -1,4 +1,5 @@
 // Templates: funções que recebem dados e devolvem uma string de HTML (ou XML).
+import { tagsDoPost } from './colecoes.js';
 
 // Escapa caracteres especiais de HTML. TODO texto que vem do frontmatter
 // (título, descrição, tags) passa por aqui antes de entrar no HTML.
@@ -13,8 +14,35 @@ export const esc = (valor) =>
 export const fmtData = (data, opcoes = {}) =>
   data.toLocaleDateString('pt-BR', { timeZone: 'UTC', ...opcoes });
 
-// Casca comum a todas as páginas.
-export function layout({ site, title, description, path, body, noindex = false }) {
+// Data curta no estilo do Akita ("Nov 27"): mês abreviado em português + dia sem zero à esquerda.
+// Usamos uma lista própria (e não toLocaleDateString) porque o Intl devolveria "27 de nov." e
+// porque o resultado precisa ser idêntico em qualquer máquina. Tudo em UTC, como o fmtData.
+const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+export const dataCurta = (data) => `${MESES_CURTOS[data.getUTCMonth()]} ${data.getUTCDate()}`;
+
+// Tags como "chips" clicáveis. O link usa o MESMO slug que o build usa para gerar a página da tag
+// (tagsDoPost), então chip e página nunca discordam: "Node" e "node" viram um chip só, e uma tag
+// que não gera slug (ex.: "!!!") some em vez de virar um link para uma página que não existe.
+export function chipsDeTags(tags) {
+  return tagsDoPost({ tags })
+    .map(({ slug, nome }) => `<a class="chip" href="/tags/${esc(slug)}/">#${esc(nome)}</a>`)
+    .join(' ');
+}
+
+// Menu usado quando quem chama não define site.menu. É o caso do servidor/, que só tem "/" e o RSS.
+// O build estático define um menu maior (com Arquivo e, se existir, Sobre).
+const MENU_PADRAO = [
+  { rotulo: 'Blog', href: '/', chave: 'blog' },
+  { rotulo: 'RSS', href: '/rss.xml', chave: 'rss' },
+];
+
+// Casca comum a todas as páginas. "ativo" é a chave do item do menu da página atual (ganha aria-current).
+// "extras" são scripts a mais (módulos) que só algumas páginas precisam, ex.: a home. Nunca há script inline:
+// a CSP do servidor bloqueia, e assim um <script> escrito dentro de um post também não roda.
+export function layout({ site, title, description, path, body, noindex = false, ativo = '', extras = [] }) {
+  const menu = (site.menu ?? MENU_PADRAO)
+    .map((item) => `<a href="${esc(item.href)}"${item.chave === ativo ? ' aria-current="page"' : ''}>${esc(item.rotulo)}</a>`)
+    .join('\n        ');
   const tituloPagina = title ? `${title} · ${site.title}` : site.title;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -25,62 +53,64 @@ export function layout({ site, title, description, path, body, noindex = false }
   <meta name="description" content="${esc(description ?? site.description)}">
   <link rel="canonical" href="${esc(site.url + path)}">
   <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="/rss.xml">
+  <script src="/js/tema-inicial.js"></script>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/source-serif-4-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="/">${esc(site.title)}</a>
-    <nav><a href="/">Blog</a> <a href="/rss.xml">RSS</a></nav>
+    <div class="topo-interno">
+      <a class="marca" href="/">${esc(site.title)}</a>
+      <nav class="menu" aria-label="Principal">
+        ${menu}
+      </nav>
+      <div class="acoes" data-acoes></div>
+    </div>
   </header>
   <main>
 ${body}
   </main>
   <footer>© ${new Date().getFullYear()} ${esc(site.title)}</footer>
+  <script type="module" src="/js/tema.js"></script>
+  <script type="module" src="/js/busca.js"></script>${extras.map((src) => `\n  <script type="module" src="${esc(src)}"></script>`).join('')}
 </body>
 </html>
 `;
 }
 
-const itemDaLista = (post) => `
-        <li>
-          <time datetime="${post.date.toISOString()}">${fmtData(post.date)}</time>
-          <a href="/posts/${esc(post.slug)}/">${esc(post.title)}</a>
-          <p>${esc(post.description)}</p>
-        </li>`;
-
-// Home: posts agrupados por mês (os posts já chegam ordenados do mais novo ao mais velho).
-export function indexPage({ site, posts }) {
-  const grupos = new Map();
-  for (const post of posts) {
-    const mes = fmtData(post.date, { month: 'long', year: 'numeric' });
-    if (!grupos.has(mes)) grupos.set(mes, []);
-    grupos.get(mes).push(post);
-  }
-
-  const secoes = [...grupos]
-    .map(
-      ([mes, itens]) => `
-    <section>
-      <h2>${esc(mes)} <small>(${itens.length})</small></h2>
-      <ul class="posts">${itens.map(itemDaLista).join('')}
+// Sumário "Nesta página": links para os ## e ### do texto. Só aparece com 2 ou mais títulos (com 1 não ajuda a navegar).
+// O texto vem do Markdown (pode ter qualquer coisa), então passa por esc(). O id é gerado por nós (letras, números e hífen).
+function sumarioHtml(sumario = []) {
+  if (sumario.length < 2) return '';
+  const itens = sumario.map((s) => `<li class="n${s.nivel}"><a href="#${esc(s.id)}">${esc(s.texto)}</a></li>`).join('\n      ');
+  return `
+    <aside class="sumario" aria-label="Nesta página">
+      <h2>Nesta página</h2>
+      <ul>
+      ${itens}
       </ul>
-    </section>`,
-    )
-    .join('\n');
-
-  return layout({ site, path: '/', body: secoes });
+    </aside>`;
 }
 
 // Página de um post. post.html já é HTML pronto (vem do Markdown), por isso NÃO passa por esc().
 // "caminho" existe porque o mesmo post tem URL diferente no site estático (/posts/slug/) e no dinâmico (/blog/slug).
+// post.sumario é opcional: quem não o fornece (ex.: um chamador antigo) simplesmente fica sem sumário.
+// No HTML o sumário vem DEPOIS do artigo; é o CSS que o põe ao lado (telas largas) ou acima do texto (telas estreitas).
 export function postPage({ site, post, caminho = `/posts/${post.slug}/` }) {
-  const tags = post.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join(' ');
+  const tags = chipsDeTags(post.tags);
   const body = `
-    <article>
-      <h1>${esc(post.title)}</h1>
-      <p class="meta"><time datetime="${post.date.toISOString()}">${fmtData(post.date, { dateStyle: 'long' })}</time> ${tags}</p>
-      ${post.html}
-    </article>`;
+    <div class="pagina-post">
+      <article class="post">
+        <header class="post-cab">
+          <h1>${esc(post.title)}</h1>
+          ${tags ? `<div class="tags">${tags}</div>` : ''}
+          <p class="meta"><time datetime="${post.date.toISOString()}">${fmtData(post.date, { dateStyle: 'long' })}</time></p>
+        </header>
+        <div class="texto">
+          ${post.html}
+        </div>
+      </article>${sumarioHtml(post.sumario)}
+    </div>`;
   return layout({
     site,
     title: post.title,

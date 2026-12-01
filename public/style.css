@@ -1,82 +1,355 @@
+/* ==========================================================================
+   Estilo do blog (inspirado no AkitaOnRails): creme + verde-escuro + vinho, títulos serifados.
+
+   Como este arquivo está organizado:
+     1. Fontes (@font-face)      4. Cabeçalho e rodapé
+     2. Tokens de cor e fonte    5. Peças pequenas (chips)
+     3. Base                     6. Painel admin (usado pelo servidor/)
+     7. Home (Destaques e Artigos recentes)
+     8. Página de post (texto e sumário)
+     9. Tag, Arquivo e Sobre
+    10. Controles da home (Lista/Grade e paginação dos Destaques)
+
+   As cores vivem em variáveis (--fundo, --texto...). Trocar de tema é só trocar o valor das variáveis,
+   por isso o resto do CSS nunca escreve uma cor "na mão".
+   ========================================================================== */
+
+/* ---- 1. Fontes (auto-hospedadas, licença OFL: veja fonts/LICENSES.md) ----
+   font-display: swap = mostra o texto na fonte de reserva na hora e troca quando a fonte chega (nada de texto invisível). */
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/source-serif-4-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+
+/* ---- 2. Tokens ----
+   Tema claro = padrão. O escuro aparece em DOIS blocos com o mesmo conteúdo:
+   o primeiro vale quando o sistema pede escuro (e a pessoa não escolheu "claro" no botão);
+   o segundo vale quando a pessoa escolheu "escuro" no botão (data-theme="dark" no <html>).
+   O CSS não consegue compartilhar um bloco entre os dois casos; test/contraste.test.js confere que são idênticos. */
 :root {
-  --fundo: #fff;
-  --texto: #1a1a1a;
-  --suave: #666;
-  --link: #0b5fff;
-  --borda: #e5e5e5;
-  color-scheme: light dark;
+  --fundo: #faf8f3;       /* página (creme) */
+  --superficie: #ffffff;  /* cartões e caixas */
+  --texto: #1d1d1b;
+  --suave: #5f5b52;       /* texto secundário: datas, descrições */
+  --verde: #1f4d3a;       /* destaque da marca: logo, item ativo, botões */
+  --link: #a3281a;        /* vinho: títulos de post e links no texto */
+  --borda: #e4dfd2;
+  --chip: #efebe0;        /* fundo dos chips de tag */
+  --codigo: #f1eee6;      /* fundo de blocos de código */
+  --sobre-verde: #ffffff; /* texto sobre fundo verde (botões) */
+  --erro-fundo: #ffe5e5;
+  --erro-texto: #8a1111;
+  --perigo: #b42318;
+
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --largura: 69rem;       /* largura máxima do conteúdo (~1100px, como no Akita) */
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #121212;
-    --texto: #e8e8e8;
-    --suave: #9a9a9a;
-    --link: #7aa7ff;
-    --borda: #2a2a2a;
+  :root:not([data-theme="light"]) {
+    --fundo: #14171a;
+    --superficie: #1b1f23;
+    --texto: #e8e6df;
+    --suave: #a6a398;
+    --verde: #6fc19a;
+    --link: #ff8f7d;
+    --borda: #2c3237;
+    --chip: #242a2f;
+    --codigo: #1f2428;
+    --sobre-verde: #0f1f17;
+    --erro-fundo: #3a1515;
+    --erro-texto: #ffb3b3;
+    --perigo: #ff8f7d;
+    color-scheme: dark;
   }
 }
 
+:root[data-theme="dark"] {
+  --fundo: #14171a;
+  --superficie: #1b1f23;
+  --texto: #e8e6df;
+  --suave: #a6a398;
+  --verde: #6fc19a;
+  --link: #ff8f7d;
+  --borda: #2c3237;
+  --chip: #242a2f;
+  --codigo: #1f2428;
+  --sobre-verde: #0f1f17;
+  --erro-fundo: #3a1515;
+  --erro-texto: #ffb3b3;
+  --perigo: #ff8f7d;
+  color-scheme: dark;
+}
+
+/* ---- 3. Base ---- */
 * { box-sizing: border-box; }
 
 body {
-  margin: 0 auto;
-  max-width: 44rem;
-  padding: 1rem;
+  margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font: 1.0625rem/1.65 system-ui, sans-serif;
+  font: 1.0625rem/1.65 var(--serif);
+}
+
+main {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
 }
 
 a { color: var(--link); }
+img { max-width: 100%; height: auto; }
 
-.topo {
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; }
+h1 { font-size: 2rem; }
+
+/* Foco visível para quem navega pelo teclado (acessibilidade). */
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+/* line-height e font-size ficam no <pre> (e não só no <code>): é o <pre> que define a altura de cada linha do bloco. */
+pre { overflow-x: auto; margin: 0 0 1.25rem; padding: 1rem; background: var(--codigo); border: 1px solid var(--borda); border-radius: 6px; font-size: 0.875rem; line-height: 1.55; }
+code { font-family: var(--mono); font-size: 0.9em; }
+pre code { font-size: inherit; }
+
+/* ---- 4. Cabeçalho e rodapé ---- */
+.topo { border-bottom: 1px solid var(--borda); background: var(--fundo); }
+.topo-interno {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--borda);
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
-.marca { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texto); }
-nav a { margin-left: 1rem; }
+.marca { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; text-decoration: none; color: var(--verde); }
+.menu { display: flex; gap: 1.25rem; font: 600 0.8125rem/1 var(--ui); }
+.menu a { color: var(--texto); text-decoration: none; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
+.menu a:hover { color: var(--verde); }
+.menu a[aria-current="page"] { color: var(--verde); border-bottom-color: var(--verde); }
+/* Ponto de montagem do JS (busca e botão de tema). Vazio, não ocupa espaço.
+   Escopado em .topo-interno porque o painel admin também usa a classe .acoes (nas células da tabela). */
+.topo-interno .acoes { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 
-h2 { text-transform: capitalize; margin-top: 2rem; }
-h2 small { color: var(--suave); font-weight: 400; }
+footer {
+  /* Mesma largura útil do <main> (que tem 1.5rem de respiro de cada lado), para a linha do rodapé alinhar com o conteúdo. */
+  width: calc(100% - 3rem);
+  max-width: calc(var(--largura) - 3rem);
+  margin: 0 auto;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--borda);
+  color: var(--suave);
+  font: 0.8125rem/1.5 var(--ui);
+}
 
+/* Botão de tema (inserido pelo JS em .acoes). */
+.botao-tema { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; background: transparent; color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; cursor: pointer; }
+.botao-tema:hover { color: var(--verde); border-color: var(--verde); }
+
+/* Busca (inserida pelo JS em .acoes). A lista de resultados flutua logo abaixo do campo. */
+.busca { position: relative; font-family: var(--ui); }
+.busca input { width: 16rem; height: 2.25rem; padding: 0 2rem 0 0.75rem; background: var(--superficie); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; font: 0.8125rem var(--ui); }
+.busca input::placeholder { color: var(--suave); }
+.busca-atalho { position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%); padding: 0 0.35rem; border: 1px solid var(--borda); border-radius: 4px; color: var(--suave); font: 0.7rem/1.3 var(--mono); pointer-events: none; }
+.busca input:focus + .busca-atalho { display: none; }
+.busca-resultados { position: absolute; z-index: 10; top: calc(100% + 0.4rem); right: 0; width: min(30rem, 90vw); max-height: 70vh; overflow-y: auto; margin: 0; padding: 0.25rem; list-style: none; background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.15); }
+.busca-resultados[hidden] { display: none; }
+.busca-resultados a { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; border-radius: 6px; color: var(--texto); text-decoration: none; }
+.busca-resultados a:hover, .busca-resultados a:focus-visible { background: var(--chip); }
+.busca-titulo { font: 600 1rem/1.3 var(--serif); color: var(--link); }
+.busca-meta { overflow: hidden; color: var(--suave); font: 0.75rem/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.busca-vazio { padding: 0.6rem 0.75rem; color: var(--suave); font-size: 0.875rem; }
+
+@media (max-width: 40rem) {
+  .topo-interno .acoes { width: 100%; margin-left: 0; }
+  .busca { flex: 1; }
+  .busca input { width: 100%; }
+}
+
+/* ---- 5. Chips de tag (links como #nodejs) ---- */
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: var(--chip);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  color: var(--suave);
+  font: 0.75rem/1.4 var(--mono);
+  text-decoration: none;
+}
+.chip:hover { color: var(--verde); border-color: var(--verde); }
+
+/* Lista simples usada pelo servidor/ (rota /blog) e, por enquanto, pela home estática. */
 .posts { list-style: none; padding: 0; }
 .posts li { margin: 1rem 0; }
-.posts time, .meta { color: var(--suave); font-size: 0.9rem; }
+.posts time, .meta { color: var(--suave); font: 0.8125rem/1.5 var(--mono); }
 .posts a { display: block; font-weight: 600; }
 .posts p { margin: 0.25rem 0 0; color: var(--suave); }
+h2 small { color: var(--suave); font-weight: 400; }
 
-.tag { margin-right: 0.4rem; }
-
-pre { overflow-x: auto; padding: 1rem; background: var(--borda); border-radius: 6px; }
-code { font-family: ui-monospace, monospace; font-size: 0.95em; }
-
-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--borda); color: var(--suave); font-size: 0.9rem; }
-
-.form { display: grid; gap: 1rem; max-width: 22rem; }
+/* ---- 6. Painel admin (login, lista e formulário de posts: servidor/) ---- */
+.form { display: grid; gap: 1rem; max-width: 22rem; font-family: var(--ui); }
 .form label { display: grid; gap: 0.25rem; font-weight: 600; }
-.form input { padding: 0.5rem; font: inherit; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); }
-.form button { padding: 0.6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: var(--link); color: var(--fundo); cursor: pointer; }
-.erro { padding: 0.6rem 0.8rem; border-radius: 6px; background: #ffe5e5; color: #8a1111; }
-@media (prefers-color-scheme: dark) { .erro { background: #3a1515; color: #ffb3b3; } }
+.form input { padding: 0.5rem; font: inherit; border: 1px solid var(--borda); border-radius: 6px; background: var(--superficie); color: var(--texto); }
+.form button { padding: 0.6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: var(--verde); color: var(--sobre-verde); cursor: pointer; }
+.erro { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--erro-fundo); color: var(--erro-texto); font-family: var(--ui); }
 
-/* ---- Painel e formulário de posts ---- */
 .form-post { max-width: 48rem; }
-.form textarea { padding: 0.5rem; font: 0.95rem ui-monospace, monospace; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); resize: vertical; }
+.form textarea { padding: 0.5rem; font: 0.95rem var(--mono); border: 1px solid var(--borda); border-radius: 6px; background: var(--superficie); color: var(--texto); resize: vertical; }
 .form label small { font-weight: 400; color: var(--suave); }
 .form .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
-.erro-campo { color: #b42318; font-weight: 400; font-size: 0.9rem; }
-@media (prefers-color-scheme: dark) { .erro-campo { color: #ffb3b3; } }
-.aviso { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--borda); }
-.botao, .form button.perigo { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none; background: var(--link); color: var(--fundo); }
-.form button.perigo { background: #b42318; color: #fff; border: 0; }
-.tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.erro-campo { color: var(--perigo); font-weight: 400; font-size: 0.9rem; }
+.aviso { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--chip); font-family: var(--ui); }
+.botao, .form button.perigo { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; font: 600 1rem var(--ui); text-decoration: none; background: var(--verde); color: var(--sobre-verde); }
+.form button.perigo { background: var(--perigo); color: #fff; border: 0; }
+.tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; font-family: var(--ui); font-size: 0.95rem; }
 .tabela th, .tabela td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
 .tabela small { color: var(--suave); }
-.acoes a { margin-right: 0.75rem; white-space: nowrap; }
-.selo { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--borda); }
-.selo.publicado { border-color: #1a7f37; color: #1a7f37; }
-.paginacao { margin-top: 2rem; }
+.tabela .acoes a { margin-right: 0.75rem; white-space: nowrap; }
+.selo { padding: 0.1rem 0.5rem; border-radius: 999px; font: 0.8rem var(--ui); border: 1px solid var(--borda); }
+.selo.publicado { border-color: var(--verde); color: var(--verde); }
+.paginacao { margin-top: 2rem; font-family: var(--ui); }
+
+/* ---- 7. Home ---- */
+/* Cabeçalho de seção: título verde à esquerda, linha embaixo, algo opcional à direita (contador, botões). */
+.secao-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--borda);
+}
+.secao-cab h2 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--verde); }
+
+.destaques { margin-bottom: 3rem; }
+.cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.125rem; }
+/* Só 3 cartões por vez. Se houver mais, o JS (home.js) assume a paginação e marca data-paginado. */
+.cartoes:not([data-paginado]) .cartao:nth-child(n + 4) { display: none; }
+.cartao[hidden] { display: none; }
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+}
+.cartao h3 { margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.cartao h3 a, .item .titulo { color: var(--link); text-decoration: none; }
+.cartao h3 a:hover, .item .titulo:hover { text-decoration: underline; }
+.data-curta { font: 0.75rem/1.4 var(--mono); color: var(--suave); }
+
+/* Descrição cortada em poucas linhas, para os cartões ficarem do mesmo tamanho. */
+.desc { margin: 0; color: var(--suave); font-size: 0.9375rem; line-height: 1.5; }
+.cartao .desc { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.cartao .tags { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--borda); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.recentes .secao-cab h2 { font-size: 2rem; }
+
+/* Cada mês: "NOVEMBRO 2026 ------------ 9 artigos". A linha é um ::after que ocupa o espaço do meio. */
+.mes-cab { display: flex; align-items: center; gap: 1rem; margin: 2rem 0 0.75rem; }
+.mes-cab::after { content: ""; order: 2; flex: 1; border-top: 1px solid var(--borda); }
+.mes-cab h3 { order: 1; margin: 0; font: 600 0.8125rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--verde); }
+.mes-total { order: 3; font: 0.75rem/1 var(--mono); color: var(--suave); }
+
+.lista { list-style: none; margin: 0; padding: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+.item { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding: 0.9rem 1rem; border-top: 1px solid var(--borda); }
+.item:first-child { border-top: 0; }
+.item .data-curta { padding-top: 0.25rem; }
+.item .titulo { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.item .desc { margin-top: 0.25rem; font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .tags { justify-content: flex-end; max-width: 20rem; }
+
+@media (max-width: 52rem) {
+  .cartoes { grid-template-columns: 1fr; }
+  .item { grid-template-columns: 1fr; gap: 0.35rem; }
+  .item .tags { justify-content: flex-start; max-width: none; }
+}
+
+/* ---- 8. Página de post ---- */
+/* Duas colunas: o texto (~46rem = cerca de 65 caracteres por linha, o ideal para leitura) e o sumário ao lado. */
+.pagina-post { display: grid; grid-template-columns: minmax(0, 46rem) 15rem; justify-content: center; gap: 4rem; }
+
+.post-cab h1 { margin: 1.5rem 0 1rem; font-size: 3rem; line-height: 1.1; letter-spacing: -0.01em; }
+.post-cab .tags { margin-bottom: 0.75rem; }
+.post-cab .meta { margin: 0 0 2rem; }
+
+.texto { font-size: 1.1875rem; line-height: 1.7; }
+.texto h1, .texto h2, .texto h3, .texto h4 { margin: 2.25rem 0 0.75rem; scroll-margin-top: 1.5rem; }
+.texto h2 { font-size: 1.75rem; }
+.texto h3 { font-size: 1.4rem; }
+.texto p, .texto ul, .texto ol { margin: 0 0 1.25rem; }
+.texto a { text-underline-offset: 0.15em; }
+.texto blockquote { margin: 1.5rem 0; padding: 0.25rem 1.25rem; border-left: 4px solid var(--verde); color: var(--suave); }
+.texto hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--borda); }
+.texto table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font: 0.9375rem/1.5 var(--ui); }
+.texto th, .texto td { padding: 0.5rem 0.75rem; border: 1px solid var(--borda); text-align: left; }
+.texto :not(pre) > code { padding: 0.1em 0.35em; background: var(--codigo); border: 1px solid var(--borda); border-radius: 4px; }
+/* Link âncora (#) ao lado dos títulos: só aparece ao passar o mouse ou focar com o teclado. */
+.ancora { margin-left: 0.4rem; color: var(--suave); text-decoration: none; font-family: var(--mono); font-size: 0.8em; opacity: 0; }
+.texto :is(h2, h3):hover .ancora, .ancora:focus-visible { opacity: 1; }
+
+/* Sumário "Nesta página": fixo no topo enquanto se rola, em telas largas. */
+.sumario { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font: 0.875rem/1.45 var(--ui); }
+.sumario h2 { margin: 0 0 0.75rem; font: 600 0.875rem/1.2 var(--ui); color: var(--texto); }
+.sumario ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.sumario li.n3 { padding-left: 1rem; }
+.sumario a { color: var(--suave); text-decoration: none; }
+.sumario a:hover { color: var(--verde); text-decoration: underline; }
+
+/* Telas estreitas: uma coluna só, com o sumário numa caixa ACIMA do texto (no HTML ele vem depois). */
+@media (max-width: 64rem) {
+  .pagina-post { display: flex; flex-direction: column; gap: 1.5rem; }
+  .sumario { order: -1; align-self: stretch; position: static; max-height: none; padding: 1rem 1.25rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+  .post-cab h1 { font-size: 2.25rem; }
+}
+
+/* ---- 9. Tag, Arquivo e Sobre ---- */
+.lista-cab { margin-bottom: 1rem; }
+.lista-cab h1 { margin: 1rem 0 0.25rem; font-size: 2.5rem; color: var(--verde); }
+.lista-cab .meta { margin: 0; }
+
+/* Arquivo: um ano por seção, depois os meses e uma lista compacta (data + título). */
+.ano h2 { margin: 2.5rem 0 0; padding-bottom: 0.5rem; font-size: 1.75rem; border-bottom: 1px solid var(--borda); }
+.arquivo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.arquivo-lista li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
+.arquivo-lista .titulo { color: var(--link); text-decoration: none; font-weight: 600; }
+.arquivo-lista .titulo:hover { text-decoration: underline; }
+
+/* Sobre: mesma tipografia do post, numa coluna só. */
+.pagina-sobre { max-width: 46rem; margin: 0 auto; }
+
+@media (max-width: 52rem) {
+  .arquivo-lista li { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+
+/* ---- 10. Controles da home (criados pelo JS em home.js) ---- */
+/* Botões Lista | Grade, juntos como um controle só. */
+.visao { display: inline-flex; flex-shrink: 0; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+.visao button { padding: 0.4rem 0.9rem; background: transparent; color: var(--texto); border: 0; font: 600 0.8125rem/1 var(--mono); white-space: nowrap; cursor: pointer; }
+.visao button + button { border-left: 1px solid var(--borda); }
+.visao button[aria-pressed="true"] { background: var(--verde); color: var(--sobre-verde); }
+
+/* Modo grade: cada artigo vira um cartão, em colunas que se ajustam à largura. */
+.recentes[data-visao="grade"] .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; background: transparent; border: 0; border-radius: 0; }
+.recentes[data-visao="grade"] .item { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+.recentes[data-visao="grade"] .item .tags { justify-content: flex-start; max-width: none; margin-top: auto; }
+.recentes[data-visao="grade"] .item .data-curta { padding-top: 0; }
+
+/* Setas e contador dos Destaques ("1–3 de 36"). */
+.pager { display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; }
+.pager .contador { margin-right: 0.25rem; color: var(--suave); font: 0.75rem/1 var(--mono); }
+.pager-seta { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; background: var(--superficie); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; font: 1.25rem/1 var(--ui); cursor: pointer; }
+.pager-seta:hover:not(:disabled) { color: var(--verde); border-color: var(--verde); }
+.pager-seta:disabled { color: var(--suave); opacity: 0.5; cursor: default; }

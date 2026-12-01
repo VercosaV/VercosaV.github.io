@@ -3,17 +3,18 @@ import { Router } from 'express';
 import { site } from '../../src/site.js';
 import { blogIndexPage } from '../templates.js';
 import { postPage } from '../../src/templates.js';
-import { renderizarMarkdown } from '../../src/markdown.js';
+import { renderizarMarkdown, extrairSumario } from '../../src/markdown.js';
 import { SLUG_RE } from '../posts/validacao.js';
 
 const POR_PAGINA = 10;
 
 // CSP (Content-Security-Policy): o navegador só executa/carrega o que a política permite.
-// script-src 'none' = NENHUM script roda nestas páginas, mesmo que o Markdown do post contenha <script>.
+// script-src 'self' = só roda script que o PRÓPRIO site serve (/js/tema.js, busca.js...). Script INLINE não roda,
+// então um <script> escrito no Markdown do post continua inofensivo. Por isso NUNCA acrescente 'unsafe-inline'.
 // img-src permite imagens do próprio site e de qualquer https (para você usar imagens externas nos posts).
-const CSP_PUBLICO = [
+export const CSP_PUBLICO = [
   "default-src 'self'",
-  "script-src 'none'",
+  "script-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",
@@ -60,7 +61,7 @@ export function criarRotasBlog({ repo }) {
     if (!post) return next(); // não existe OU é rascunho: para o público é a mesma coisa (404)
 
     const html = renderizarMarkdown(post.corpoMd);
-    res.type('html').send(postPage({ site, post: paraTemplate(post, { html }), caminho: `/blog/${post.slug}` }));
+    res.type('html').send(postPage({ site, post: paraTemplate(post, { html, sumario: extrairSumario(post.corpoMd) }), caminho: `/blog/${post.slug}` }));
   });
 
   return rotas;

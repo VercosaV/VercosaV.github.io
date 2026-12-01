@@ -13,8 +13,9 @@ content/posts/*.md  ──►  src/build.js  ──►  dist/ (HTML pronto)  ─
 | Pasta | O que é |
 |---|---|
 | `content/posts/` | Seus posts, um arquivo `.md` por post |
-| `public/` | Arquivos copiados como estão para o site (CSS, imagens em `public/img/`) |
-| `src/` | O gerador: `build.js` (orquestra), `templates.js` (HTML), `markdown.js`, `config-site.js` |
+| `content/paginas/` | Páginas avulsas. Hoje só `sobre.md` (opcional): se existir, aparece o item **Sobre** no menu |
+| `public/` | Arquivos copiados como estão para o site: `style.css`, `fonts/` (fontes), imagens em `public/img/` |
+| `src/` | O gerador: `build.js` (orquestra), `templates.js` (casca e post), `templates-listas.js` (home, tags, arquivo, sobre), `colecoes.js` (agrupar por mês, destaques, tags), `markdown.js`, `config-site.js` |
 | `scripts/novo-post.js` | Cria um post novo já com o cabeçalho pronto |
 | `servidor/` | Módulo opcional: Express + Postgres + login + CRUD (não vai para o Pages) |
 | `dist/` | Resultado do build. Não vai para o git: é gerado a cada deploy |
@@ -39,7 +40,52 @@ draft: true # apague esta linha para PUBLICAR
 Texto em **Markdown**. Imagens: coloque em `public/img/` e use `![legenda](/img/foto.png)`.
 ```
 
+Campos opcionais do cabeçalho:
+
+- `tags: [node, blog]`: cada tag vira um link (chip) para uma página própria, `/tags/node/`. `Node` e `node` contam como a mesma tag.
+- `destaque: true`: o post aparece na seção **Destaques** da home. Se você não marcar nenhum, a home mostra os 3 mais recentes.
+
 O nome do arquivo vira o endereço: `.../posts/2026-11-24-titulo-do-meu-post/`. Use só minúsculas, números e hífens.
+
+## Páginas geradas
+
+| Endereço | O que é |
+|---|---|
+| `/` | Home: Destaques + Artigos recentes agrupados por mês |
+| `/posts/<nome>/` | Um post, com o sumário "Nesta página" (aparece com 2 ou mais títulos `##`/`###`) |
+| `/tags/<tag>/` | Posts de uma tag (só existe para tags usadas em post publicado) |
+| `/arquivo/` | Todos os posts, por ano e mês |
+| `/sobre/` | Vem de `content/paginas/sobre.md` (opcional; precisa de `title` no cabeçalho) |
+| `/rss.xml` | Feed RSS |
+
+Para o **Sobre**, crie `content/paginas/sobre.md`:
+
+```markdown
+---
+title: "Sobre mim"
+---
+
+Texto em **Markdown**.
+```
+
+## Visual
+
+Todo o visual está em `public/style.css`. As cores ficam no começo do arquivo, em variáveis (`--fundo`, `--texto`, `--verde`, `--link`...), com o tema claro e o escuro. Para mudar a cara do blog, troque os valores ali: o teste `npm test` confere se o contraste continua legível (WCAG AA). As fontes (Source Serif 4, Inter e JetBrains Mono, licença OFL) estão em `public/fonts/` e são servidas pelo próprio site.
+
+## JavaScript no navegador
+
+O site funciona **sem** JavaScript: tudo é HTML gerado no build. Os arquivos em `public/js/` só acrescentam conforto, e cada um é opcional:
+
+| Arquivo | O que faz |
+|---|---|
+| `tema-inicial.js` | aplica o tema salvo antes de a página aparecer (evita o "piscar" claro → escuro) |
+| `tema.js` | botão de tema claro/escuro; a escolha fica no `localStorage` |
+| `busca.js` + `busca-logica.js` | busca local no cabeçalho (atalho `/`), lendo o `search.json` gerado no build |
+| `home.js` + `home-logica.js` | botões Lista/Grade e setas dos Destaques (só aparecem com mais de 3 destaques) |
+
+Os arquivos `*-logica.js` são funções puras, testadas no Node (`npm test`). Regras do projeto: texto sempre via `textContent` (nunca `innerHTML`), `localStorage` sempre em `try/catch`. Como o servidor (`servidor/`) usa `script-src 'self'`, só scripts servidos pelo próprio site rodam; um `<script>` escrito dentro de um post **não** executa.
+
+Atenção: o `search.json` é gerado a partir dos arquivos `.md`. Posts criados só pelo painel (banco de dados) ainda não entram na busca.
 
 ## Ver no navegador antes de publicar
 
