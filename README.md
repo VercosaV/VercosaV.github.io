@@ -26,7 +26,7 @@ content/posts/*.md  ──►  src/build.js  ──►  dist/ (HTML pronto)  ─
 npm run novo-post -- "Título do meu post"
 ```
 
-Isso cria `content/posts/AAAA-MM-DD-titulo-do-meu-post.md` **como rascunho** (`draft: true`), para você não publicar sem querer:
+Isso cria `content/posts/AAAA-MM-DD-titulo-do-meu-post.md` **como rascunho** (`rascunho: true`), para você não publicar sem querer:
 
 ```markdown
 ---
@@ -34,7 +34,7 @@ title: "Título do meu post"
 description: "Uma frase para a listagem e para o Google"
 date: 2026-11-24
 tags: [node, blog]
-draft: true # apague esta linha para PUBLICAR
+rascunho: true # apague esta linha para PUBLICAR
 ---
 
 Texto em **Markdown**. Imagens: coloque em `public/img/` e use `![legenda](/img/foto.png)`.
@@ -44,6 +44,8 @@ Campos opcionais do cabeçalho:
 
 - `tags: [node, blog]`: cada tag vira um link (chip) para uma página própria, `/tags/node/`. `Node` e `node` contam como a mesma tag.
 - `destaque: true`: o post aparece na seção **Destaques** da home. Se você não marcar nenhum, a home mostra os 3 mais recentes.
+
+> **Mudou de nome:** o campo `draft` agora é `rascunho`. Um post que ainda tenha `draft:` faz o build falhar (de propósito, para o rascunho não ser publicado sem você perceber): é só trocar o nome.
 
 O nome do arquivo vira o endereço: `.../posts/2026-11-24-titulo-do-meu-post/`. Use só minúsculas, números e hífens.
 
@@ -96,7 +98,7 @@ npm run dev       # regera o dist/ toda vez que você salva um arquivo
 npm run preview   # serve o dist/ em http://localhost:3000 (sem banco de dados)
 ```
 
-Rascunhos **não aparecem** no preview. Para ver um, apague a linha `draft: true` (e coloque de volta depois, se quiser).
+Rascunhos **não aparecem** no preview. Para ver um, apague a linha `rascunho: true` (e coloque de volta depois, se quiser).
 
 ## Publicar no GitHub Pages
 

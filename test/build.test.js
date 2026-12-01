@@ -52,13 +52,25 @@ test('o RSS usa a SITE_URL e lista só os publicados', async () => {
   assert.ok(rss.includes('<link>https://exemplo.github.io</link>'));
 });
 
-test('rascunho (draft: true) não é publicado, mas é contado', async () => {
+test('rascunho (rascunho: true) não é publicado, mas é contado', async () => {
   await post('2026-01-10-pronto', 'title: Pronto\ndate: 2026-01-10');
-  await post('2026-01-11-rascunho', 'title: Segredo\ndate: 2026-01-11\ndraft: true');
+  await post('2026-01-11-rascunho', 'title: Segredo\ndate: 2026-01-11\nrascunho: true');
   assert.deepEqual(await construir(dirs), { publicados: 1, rascunhos: 1 });
   assert.equal(await existe('posts/2026-01-11-rascunho/index.html'), false);
   assert.ok(!(await ler('index.html')).includes('Segredo'));
   assert.ok(!(await ler('rss.xml')).includes('Segredo'));
+});
+
+// Quem esqueceu de renomear "draft" NÃO pode ter o rascunho publicado sem perceber: o build precisa falhar e explicar.
+test('"draft" (nome antigo) derruba o build e manda trocar por "rascunho"', async () => {
+  await post('2026-01-11-antigo', 'title: Segredo\ndate: 2026-01-11\ndraft: true');
+  await assert.rejects(construir(dirs), /draft.*rascunho/s);
+  assert.equal(await existe('posts/2026-01-11-antigo/index.html'), false);
+});
+
+test('"rascunho: false" publica normalmente (igual ao antigo "draft: false")', async () => {
+  await post('2026-01-12-pronto', 'title: Pronto\ndate: 2026-01-12\nrascunho: false');
+  assert.deepEqual(await construir(dirs), { publicados: 1, rascunhos: 0 });
 });
 
 test('HTML no título é escapado (nada de tag injetada na home nem no RSS)', async () => {
@@ -143,7 +155,7 @@ const lerTodos = async (...arquivos) => (await Promise.all(arquivos.map(ler))).j
 test('gera /tags/<slug>/ só com os posts publicados da tag; tag usada só em rascunho não gera página', async () => {
   await post('2026-01-10-um', 'title: Um\ndate: 2026-01-10\ntags: [Node, blog]');
   await post('2026-01-11-dois', 'title: Dois\ndate: 2026-01-11\ntags: [blog]');
-  await post('2026-01-12-rascunho', 'title: Segredo\ndate: 2026-01-12\ntags: [node, so-rascunho]\ndraft: true');
+  await post('2026-01-12-rascunho', 'title: Segredo\ndate: 2026-01-12\ntags: [node, so-rascunho]\nrascunho: true');
   await construir(dirs);
 
   const node = await ler('tags/node/index.html');
@@ -170,7 +182,7 @@ test('/arquivo/ lista todos os publicados agrupados por ano e por mês', async (
   await post('2026-03-05-a', 'title: Alfa\ndate: 2026-03-05');
   await post('2026-01-10-b', 'title: Beta\ndate: 2026-01-10');
   await post('2025-12-01-c', 'title: Gama\ndate: 2025-12-01');
-  await post('2026-02-01-r', 'title: Rascunho\ndate: 2026-02-01\ndraft: true');
+  await post('2026-02-01-r', 'title: Rascunho\ndate: 2026-02-01\nrascunho: true');
   await construir(dirs);
   const html = await ler('arquivo/index.html');
   assert.ok(html.indexOf('>2026<') < html.indexOf('>2025<'), 'ano mais novo primeiro');
@@ -205,7 +217,7 @@ test('sobre.md sem title derruba o build citando o arquivo', async () => {
 });
 
 test('só rascunhos: o build não falha e gera home, arquivo e RSS vazios', async () => {
-  await post('2026-01-10-r', 'title: R\ndate: 2026-01-10\ndraft: true');
+  await post('2026-01-10-r', 'title: R\ndate: 2026-01-10\nrascunho: true');
   assert.deepEqual(await construir(dirs), { publicados: 0, rascunhos: 1 });
   assert.ok((await ler('index.html')).includes('Nenhum post publicado ainda.'));
   assert.ok(await existe('arquivo/index.html') && await existe('rss.xml') && await existe('404.html'));
@@ -214,7 +226,7 @@ test('só rascunhos: o build não falha e gera home, arquivo e RSS vazios', asyn
 // ---- search.json ----
 test('search.json lista só os publicados, com o texto puro, e é [] quando não há posts', async () => {
   await post('2026-01-10-um', 'title: Um\ndate: 2026-01-10\ntags: [node]', 'Corpo com **negrito**.');
-  await post('2026-01-11-rascunho', 'title: Segredo\ndate: 2026-01-11\ndraft: true');
+  await post('2026-01-11-rascunho', 'title: Segredo\ndate: 2026-01-11\nrascunho: true');
   await construir(dirs);
   const indice = JSON.parse(await ler('search.json'));
   assert.equal(indice.length, 1);
