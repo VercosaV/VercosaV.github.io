@@ -73,36 +73,6 @@ ${body}
 `;
 }
 
-const itemDaLista = (post) => `
-        <li>
-          <time datetime="${post.date.toISOString()}">${fmtData(post.date)}</time>
-          <a href="/posts/${esc(post.slug)}/">${esc(post.title)}</a>
-          <p>${esc(post.description)}</p>
-        </li>`;
-
-// Home: posts agrupados por mês (os posts já chegam ordenados do mais novo ao mais velho).
-export function indexPage({ site, posts }) {
-  const grupos = new Map();
-  for (const post of posts) {
-    const mes = fmtData(post.date, { month: 'long', year: 'numeric' });
-    if (!grupos.has(mes)) grupos.set(mes, []);
-    grupos.get(mes).push(post);
-  }
-
-  const secoes = [...grupos]
-    .map(
-      ([mes, itens]) => `
-    <section>
-      <h2>${esc(mes)} <small>(${itens.length})</small></h2>
-      <ul class="posts">${itens.map(itemDaLista).join('')}
-      </ul>
-    </section>`,
-    )
-    .join('\n');
-
-  return layout({ site, path: '/', body: secoes });
-}
-
 // Página de um post. post.html já é HTML pronto (vem do Markdown), por isso NÃO passa por esc().
 // "caminho" existe porque o mesmo post tem URL diferente no site estático (/posts/slug/) e no dinâmico (/blog/slug).
 export function postPage({ site, post, caminho = `/posts/${post.slug}/` }) {

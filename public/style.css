@@ -5,6 +5,7 @@
      1. Fontes (@font-face)      4. Cabeçalho e rodapé
      2. Tokens de cor e fonte    5. Peças pequenas (chips)
      3. Base                     6. Painel admin (usado pelo servidor/)
+     7. Home (Destaques e Artigos recentes)
 
    As cores vivem em variáveis (--fundo, --texto...). Trocar de tema é só trocar o valor das variáveis,
    por isso o resto do CSS nunca escreve uma cor "na mão".
@@ -132,9 +133,11 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .topo-interno .acoes { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 
 footer {
-  max-width: var(--largura);
+  /* Mesma largura útil do <main> (que tem 1.5rem de respiro de cada lado), para a linha do rodapé alinhar com o conteúdo. */
+  width: calc(100% - 3rem);
+  max-width: calc(var(--largura) - 3rem);
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.5rem 0;
   border-top: 1px solid var(--borda);
   color: var(--suave);
   font: 0.8125rem/1.5 var(--ui);
@@ -183,3 +186,64 @@ h2 small { color: var(--suave); font-weight: 400; }
 .selo { padding: 0.1rem 0.5rem; border-radius: 999px; font: 0.8rem var(--ui); border: 1px solid var(--borda); }
 .selo.publicado { border-color: var(--verde); color: var(--verde); }
 .paginacao { margin-top: 2rem; font-family: var(--ui); }
+
+/* ---- 7. Home ---- */
+/* Cabeçalho de seção: título verde à esquerda, linha embaixo, algo opcional à direita (contador, botões). */
+.secao-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--borda);
+}
+.secao-cab h2 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--verde); }
+
+.destaques { margin-bottom: 3rem; }
+.cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.125rem; }
+/* Só 3 cartões por vez. Se houver mais, o JS (home.js) assume a paginação e marca data-paginado. */
+.cartoes:not([data-paginado]) .cartao:nth-child(n + 4) { display: none; }
+.cartao[hidden] { display: none; }
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+}
+.cartao h3 { margin: 0; font-size: 1.375rem; line-height: 1.2; }
+.cartao h3 a, .item .titulo { color: var(--link); text-decoration: none; }
+.cartao h3 a:hover, .item .titulo:hover { text-decoration: underline; }
+.data-curta { font: 0.75rem/1.4 var(--mono); color: var(--suave); }
+
+/* Descrição cortada em poucas linhas, para os cartões ficarem do mesmo tamanho. */
+.desc { margin: 0; color: var(--suave); font-size: 0.9375rem; line-height: 1.5; }
+.cartao .desc { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.cartao .tags { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--borda); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.recentes .secao-cab h2 { font-size: 2rem; }
+
+/* Cada mês: "NOVEMBRO 2026 ------------ 9 artigos". A linha é um ::after que ocupa o espaço do meio. */
+.mes-cab { display: flex; align-items: center; gap: 1rem; margin: 2rem 0 0.75rem; }
+.mes-cab::after { content: ""; order: 2; flex: 1; border-top: 1px solid var(--borda); }
+.mes-cab h3 { order: 1; margin: 0; font: 600 0.8125rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--verde); }
+.mes-total { order: 3; font: 0.75rem/1 var(--mono); color: var(--suave); }
+
+.lista { list-style: none; margin: 0; padding: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px; }
+.item { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding: 0.9rem 1rem; border-top: 1px solid var(--borda); }
+.item:first-child { border-top: 0; }
+.item .data-curta { padding-top: 0.25rem; }
+.item .titulo { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.item .desc { margin-top: 0.25rem; font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .tags { justify-content: flex-end; max-width: 20rem; }
+
+@media (max-width: 52rem) {
+  .cartoes { grid-template-columns: 1fr; }
+  .item { grid-template-columns: 1fr; gap: 0.35rem; }
+  .item .tags { justify-content: flex-start; max-width: none; }
+}

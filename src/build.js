@@ -5,7 +5,8 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { criarSite } from './config-site.js';
 import { renderizarMarkdown } from './markdown.js';
-import { indexPage, postPage, rssFeed, notFoundPage } from './templates.js';
+import { postPage, rssFeed, notFoundPage } from './templates.js';
+import { indexPage } from './templates-listas.js';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const PADRAO = {
