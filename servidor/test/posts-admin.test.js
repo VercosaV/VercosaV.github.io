@@ -96,7 +96,7 @@ describe('CRUD de posts (integração)', { skip: semBanco }, () => {
     const html = await pagina.text();
     assert.ok(html.includes('<strong>mundo</strong>'), 'Markdown virou HTML');
     assert.ok(html.includes('/blog/meu-primeiro-post'), 'canonical aponta para a URL dinâmica');
-    assert.match(pagina.headers.get('content-security-policy'), /script-src 'none'/);
+    assert.match(pagina.headers.get('content-security-policy'), /script-src 'self'/);
     assert.equal(pagina.headers.get('cache-control'), 'no-cache');
     assert.ok((await (await pedir(`${base}/blog`)).text()).includes('Meu Primeiro Post'));
   });

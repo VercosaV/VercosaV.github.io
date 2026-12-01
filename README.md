@@ -72,6 +72,21 @@ Texto em **Markdown**.
 
 Todo o visual está em `public/style.css`. As cores ficam no começo do arquivo, em variáveis (`--fundo`, `--texto`, `--verde`, `--link`...), com o tema claro e o escuro. Para mudar a cara do blog, troque os valores ali: o teste `npm test` confere se o contraste continua legível (WCAG AA). As fontes (Source Serif 4, Inter e JetBrains Mono, licença OFL) estão em `public/fonts/` e são servidas pelo próprio site.
 
+## JavaScript no navegador
+
+O site funciona **sem** JavaScript: tudo é HTML gerado no build. Os arquivos em `public/js/` só acrescentam conforto, e cada um é opcional:
+
+| Arquivo | O que faz |
+|---|---|
+| `tema-inicial.js` | aplica o tema salvo antes de a página aparecer (evita o "piscar" claro → escuro) |
+| `tema.js` | botão de tema claro/escuro; a escolha fica no `localStorage` |
+| `busca.js` + `busca-logica.js` | busca local no cabeçalho (atalho `/`), lendo o `search.json` gerado no build |
+| `home.js` + `home-logica.js` | botões Lista/Grade e setas dos Destaques (só aparecem com mais de 3 destaques) |
+
+Os arquivos `*-logica.js` são funções puras, testadas no Node (`npm test`). Regras do projeto: texto sempre via `textContent` (nunca `innerHTML`), `localStorage` sempre em `try/catch`. Como o servidor (`servidor/`) usa `script-src 'self'`, só scripts servidos pelo próprio site rodam; um `<script>` escrito dentro de um post **não** executa.
+
+Atenção: o `search.json` é gerado a partir dos arquivos `.md`. Posts criados só pelo painel (banco de dados) ainda não entram na busca.
+
 ## Ver no navegador antes de publicar
 
 Em dois terminais:
