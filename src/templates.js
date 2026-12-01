@@ -1,4 +1,5 @@
 // Templates: funções que recebem dados e devolvem uma string de HTML (ou XML).
+import { tagsDoPost } from './colecoes.js';
 
 // Escapa caracteres especiais de HTML. TODO texto que vem do frontmatter
 // (título, descrição, tags) passa por aqui antes de entrar no HTML.
@@ -13,8 +14,33 @@ export const esc = (valor) =>
 export const fmtData = (data, opcoes = {}) =>
   data.toLocaleDateString('pt-BR', { timeZone: 'UTC', ...opcoes });
 
-// Casca comum a todas as páginas.
-export function layout({ site, title, description, path, body, noindex = false }) {
+// Data curta no estilo do Akita ("Nov 27"): mês abreviado em português + dia sem zero à esquerda.
+// Usamos uma lista própria (e não toLocaleDateString) porque o Intl devolveria "27 de nov." e
+// porque o resultado precisa ser idêntico em qualquer máquina. Tudo em UTC, como o fmtData.
+const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+export const dataCurta = (data) => `${MESES_CURTOS[data.getUTCMonth()]} ${data.getUTCDate()}`;
+
+// Tags como "chips" clicáveis. O link usa o MESMO slug que o build usa para gerar a página da tag
+// (tagsDoPost), então chip e página nunca discordam: "Node" e "node" viram um chip só, e uma tag
+// que não gera slug (ex.: "!!!") some em vez de virar um link para uma página que não existe.
+export function chipsDeTags(tags) {
+  return tagsDoPost({ tags })
+    .map(({ slug, nome }) => `<a class="chip" href="/tags/${esc(slug)}/">#${esc(nome)}</a>`)
+    .join(' ');
+}
+
+// Menu usado quando quem chama não define site.menu. É o caso do servidor/, que só tem "/" e o RSS.
+// O build estático define um menu maior (com Arquivo e, se existir, Sobre).
+const MENU_PADRAO = [
+  { rotulo: 'Blog', href: '/', chave: 'blog' },
+  { rotulo: 'RSS', href: '/rss.xml', chave: 'rss' },
+];
+
+// Casca comum a todas as páginas. "ativo" é a chave do item do menu da página atual (ganha aria-current).
+export function layout({ site, title, description, path, body, noindex = false, ativo = '' }) {
+  const menu = (site.menu ?? MENU_PADRAO)
+    .map((item) => `<a href="${esc(item.href)}"${item.chave === ativo ? ' aria-current="page"' : ''}>${esc(item.rotulo)}</a>`)
+    .join('\n        ');
   const tituloPagina = title ? `${title} · ${site.title}` : site.title;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -25,12 +51,18 @@ export function layout({ site, title, description, path, body, noindex = false }
   <meta name="description" content="${esc(description ?? site.description)}">
   <link rel="canonical" href="${esc(site.url + path)}">
   <link rel="alternate" type="application/rss+xml" title="${esc(site.title)}" href="/rss.xml">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/source-serif-4-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="/">${esc(site.title)}</a>
-    <nav><a href="/">Blog</a> <a href="/rss.xml">RSS</a></nav>
+    <div class="topo-interno">
+      <a class="marca" href="/">${esc(site.title)}</a>
+      <nav class="menu" aria-label="Principal">
+        ${menu}
+      </nav>
+      <div class="acoes" data-acoes></div>
+    </div>
   </header>
   <main>
 ${body}
@@ -74,7 +106,7 @@ export function indexPage({ site, posts }) {
 // Página de um post. post.html já é HTML pronto (vem do Markdown), por isso NÃO passa por esc().
 // "caminho" existe porque o mesmo post tem URL diferente no site estático (/posts/slug/) e no dinâmico (/blog/slug).
 export function postPage({ site, post, caminho = `/posts/${post.slug}/` }) {
-  const tags = post.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join(' ');
+  const tags = chipsDeTags(post.tags);
   const body = `
     <article>
       <h1>${esc(post.title)}</h1>

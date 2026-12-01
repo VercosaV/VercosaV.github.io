@@ -1,82 +1,185 @@
+/* ==========================================================================
+   Estilo do blog (inspirado no AkitaOnRails): creme + verde-escuro + vinho, títulos serifados.
+
+   Como este arquivo está organizado:
+     1. Fontes (@font-face)      4. Cabeçalho e rodapé
+     2. Tokens de cor e fonte    5. Peças pequenas (chips)
+     3. Base                     6. Painel admin (usado pelo servidor/)
+
+   As cores vivem em variáveis (--fundo, --texto...). Trocar de tema é só trocar o valor das variáveis,
+   por isso o resto do CSS nunca escreve uma cor "na mão".
+   ========================================================================== */
+
+/* ---- 1. Fontes (auto-hospedadas, licença OFL: veja fonts/LICENSES.md) ----
+   font-display: swap = mostra o texto na fonte de reserva na hora e troca quando a fonte chega (nada de texto invisível). */
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/source-serif-4-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/source-serif-4-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+
+/* ---- 2. Tokens ----
+   Tema claro = padrão. O escuro aparece em DOIS blocos com o mesmo conteúdo:
+   o primeiro vale quando o sistema pede escuro (e a pessoa não escolheu "claro" no botão);
+   o segundo vale quando a pessoa escolheu "escuro" no botão (data-theme="dark" no <html>).
+   O CSS não consegue compartilhar um bloco entre os dois casos; test/contraste.test.js confere que são idênticos. */
 :root {
-  --fundo: #fff;
-  --texto: #1a1a1a;
-  --suave: #666;
-  --link: #0b5fff;
-  --borda: #e5e5e5;
-  color-scheme: light dark;
+  --fundo: #faf8f3;       /* página (creme) */
+  --superficie: #ffffff;  /* cartões e caixas */
+  --texto: #1d1d1b;
+  --suave: #5f5b52;       /* texto secundário: datas, descrições */
+  --verde: #1f4d3a;       /* destaque da marca: logo, item ativo, botões */
+  --link: #a3281a;        /* vinho: títulos de post e links no texto */
+  --borda: #e4dfd2;
+  --chip: #efebe0;        /* fundo dos chips de tag */
+  --codigo: #f1eee6;      /* fundo de blocos de código */
+  --sobre-verde: #ffffff; /* texto sobre fundo verde (botões) */
+  --erro-fundo: #ffe5e5;
+  --erro-texto: #8a1111;
+  --perigo: #b42318;
+
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --largura: 69rem;       /* largura máxima do conteúdo (~1100px, como no Akita) */
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #121212;
-    --texto: #e8e8e8;
-    --suave: #9a9a9a;
-    --link: #7aa7ff;
-    --borda: #2a2a2a;
+  :root:not([data-theme="light"]) {
+    --fundo: #14171a;
+    --superficie: #1b1f23;
+    --texto: #e8e6df;
+    --suave: #a6a398;
+    --verde: #6fc19a;
+    --link: #ff8f7d;
+    --borda: #2c3237;
+    --chip: #242a2f;
+    --codigo: #1f2428;
+    --sobre-verde: #0f1f17;
+    --erro-fundo: #3a1515;
+    --erro-texto: #ffb3b3;
+    --perigo: #ff8f7d;
+    color-scheme: dark;
   }
 }
 
+:root[data-theme="dark"] {
+  --fundo: #14171a;
+  --superficie: #1b1f23;
+  --texto: #e8e6df;
+  --suave: #a6a398;
+  --verde: #6fc19a;
+  --link: #ff8f7d;
+  --borda: #2c3237;
+  --chip: #242a2f;
+  --codigo: #1f2428;
+  --sobre-verde: #0f1f17;
+  --erro-fundo: #3a1515;
+  --erro-texto: #ffb3b3;
+  --perigo: #ff8f7d;
+  color-scheme: dark;
+}
+
+/* ---- 3. Base ---- */
 * { box-sizing: border-box; }
 
 body {
-  margin: 0 auto;
-  max-width: 44rem;
-  padding: 1rem;
+  margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font: 1.0625rem/1.65 system-ui, sans-serif;
+  font: 1.0625rem/1.65 var(--serif);
+}
+
+main {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
 }
 
 a { color: var(--link); }
+img { max-width: 100%; height: auto; }
 
-.topo {
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; }
+h1 { font-size: 2rem; }
+
+/* Foco visível para quem navega pelo teclado (acessibilidade). */
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+
+pre { overflow-x: auto; padding: 1rem; background: var(--codigo); border: 1px solid var(--borda); border-radius: 6px; }
+code { font-family: var(--mono); font-size: 0.9em; }
+
+/* ---- 4. Cabeçalho e rodapé ---- */
+.topo { border-bottom: 1px solid var(--borda); background: var(--fundo); }
+.topo-interno {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--borda);
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
-.marca { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texto); }
-nav a { margin-left: 1rem; }
+.marca { font-family: var(--serif); font-weight: 700; font-size: 1.5rem; text-decoration: none; color: var(--verde); }
+.menu { display: flex; gap: 1.25rem; font: 600 0.8125rem/1 var(--ui); }
+.menu a { color: var(--texto); text-decoration: none; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
+.menu a:hover { color: var(--verde); }
+.menu a[aria-current="page"] { color: var(--verde); border-bottom-color: var(--verde); }
+/* Ponto de montagem do JS (busca e botão de tema). Vazio, não ocupa espaço.
+   Escopado em .topo-interno porque o painel admin também usa a classe .acoes (nas células da tabela). */
+.topo-interno .acoes { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
 
-h2 { text-transform: capitalize; margin-top: 2rem; }
-h2 small { color: var(--suave); font-weight: 400; }
+footer {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 1.5rem;
+  border-top: 1px solid var(--borda);
+  color: var(--suave);
+  font: 0.8125rem/1.5 var(--ui);
+}
 
+/* ---- 5. Chips de tag (links como #nodejs) ---- */
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: var(--chip);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  color: var(--suave);
+  font: 0.75rem/1.4 var(--mono);
+  text-decoration: none;
+}
+.chip:hover { color: var(--verde); border-color: var(--verde); }
+
+/* Lista simples usada pelo servidor/ (rota /blog) e, por enquanto, pela home estática. */
 .posts { list-style: none; padding: 0; }
 .posts li { margin: 1rem 0; }
-.posts time, .meta { color: var(--suave); font-size: 0.9rem; }
+.posts time, .meta { color: var(--suave); font: 0.8125rem/1.5 var(--mono); }
 .posts a { display: block; font-weight: 600; }
 .posts p { margin: 0.25rem 0 0; color: var(--suave); }
+h2 small { color: var(--suave); font-weight: 400; }
 
-.tag { margin-right: 0.4rem; }
-
-pre { overflow-x: auto; padding: 1rem; background: var(--borda); border-radius: 6px; }
-code { font-family: ui-monospace, monospace; font-size: 0.95em; }
-
-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--borda); color: var(--suave); font-size: 0.9rem; }
-
-.form { display: grid; gap: 1rem; max-width: 22rem; }
+/* ---- 6. Painel admin (login, lista e formulário de posts: servidor/) ---- */
+.form { display: grid; gap: 1rem; max-width: 22rem; font-family: var(--ui); }
 .form label { display: grid; gap: 0.25rem; font-weight: 600; }
-.form input { padding: 0.5rem; font: inherit; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); }
-.form button { padding: 0.6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: var(--link); color: var(--fundo); cursor: pointer; }
-.erro { padding: 0.6rem 0.8rem; border-radius: 6px; background: #ffe5e5; color: #8a1111; }
-@media (prefers-color-scheme: dark) { .erro { background: #3a1515; color: #ffb3b3; } }
+.form input { padding: 0.5rem; font: inherit; border: 1px solid var(--borda); border-radius: 6px; background: var(--superficie); color: var(--texto); }
+.form button { padding: 0.6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 6px; background: var(--verde); color: var(--sobre-verde); cursor: pointer; }
+.erro { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--erro-fundo); color: var(--erro-texto); font-family: var(--ui); }
 
-/* ---- Painel e formulário de posts ---- */
 .form-post { max-width: 48rem; }
-.form textarea { padding: 0.5rem; font: 0.95rem ui-monospace, monospace; border: 1px solid var(--borda); border-radius: 6px; background: var(--fundo); color: var(--texto); resize: vertical; }
+.form textarea { padding: 0.5rem; font: 0.95rem var(--mono); border: 1px solid var(--borda); border-radius: 6px; background: var(--superficie); color: var(--texto); resize: vertical; }
 .form label small { font-weight: 400; color: var(--suave); }
 .form .check { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
-.erro-campo { color: #b42318; font-weight: 400; font-size: 0.9rem; }
-@media (prefers-color-scheme: dark) { .erro-campo { color: #ffb3b3; } }
-.aviso { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--borda); }
-.botao, .form button.perigo { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none; background: var(--link); color: var(--fundo); }
-.form button.perigo { background: #b42318; color: #fff; border: 0; }
-.tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.erro-campo { color: var(--perigo); font-weight: 400; font-size: 0.9rem; }
+.aviso { padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--chip); font-family: var(--ui); }
+.botao, .form button.perigo { display: inline-block; padding: 0.5rem 1rem; border-radius: 6px; font: 600 1rem var(--ui); text-decoration: none; background: var(--verde); color: var(--sobre-verde); }
+.form button.perigo { background: var(--perigo); color: #fff; border: 0; }
+.tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; font-family: var(--ui); font-size: 0.95rem; }
 .tabela th, .tabela td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
 .tabela small { color: var(--suave); }
-.acoes a { margin-right: 0.75rem; white-space: nowrap; }
-.selo { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--borda); }
-.selo.publicado { border-color: #1a7f37; color: #1a7f37; }
-.paginacao { margin-top: 2rem; }
+.tabela .acoes a { margin-right: 0.75rem; white-space: nowrap; }
+.selo { padding: 0.1rem 0.5rem; border-radius: 999px; font: 0.8rem var(--ui); border: 1px solid var(--borda); }
+.selo.publicado { border-color: var(--verde); color: var(--verde); }
+.paginacao { margin-top: 2rem; font-family: var(--ui); }
